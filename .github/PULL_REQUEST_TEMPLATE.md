@@ -10,7 +10,7 @@ This template outlines the recommended format for creating pull requests within 
 
 - Adhere to the "scope:subject" commit message structure
 - Scope can be feat, fix, docs, test, refactor, build, format, etc.
-- Use imperative tense (e.g., "fix: Fix login issue")
+- Use imperative tense (e.g., "fix: User unable to login")
 ## Pull Request Checklist:
 
 [ ] **Read the contributing guidelines** <br />
@@ -18,8 +18,9 @@ This template outlines the recommended format for creating pull requests within 
 [ ] **Changes pass all tests: npm test or yarn test (or equivalent command)**<br />
 [ ] **Documentation has been updated (if applicable)**<br />
 ## Description:
-
-- Briefly describe the changes introduced in this pull request
+- Start your pull request summary with a clear and informative heading. Use the Markdown syntax `##` for the heading, like `## Your Heading Here`.
+- For the section detailing the changes introduced by this pull request, use the Markdown heading `## Changes`. 
+- Briefly describe the changes introduced in this pull request.Ensure that the changelog has been updated accordingly
 - Explain the motivation and the problem it solves
 - Mention any breaking changes
 - Link to related issues or internal tickets
