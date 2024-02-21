@@ -1,0 +1,52 @@
+{
+  "name": "@siren/js-sdk",
+  "version": "1.0.0",
+  "description": "Middleware to interact with REST APIs to manage and display in-app notifications",
+  "main": "dist/siren-web-sdk.js",
+  "types": "dist/SirenWeb.d.ts",
+  "scripts": {
+    "build": "rollup -c",
+    "dev": "rollup -c -w",
+    "lint": "eslint src",
+    "prepare": "husky"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/KeyValueSoftwareSystems/siren-js-sdk.git"
+  },
+  "keywords": [
+    "js",
+    "siren",
+    "notifications",
+    "api's",
+    "sdk"
+  ],
+  "author": "KeyValue Software Systems",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/KeyValueSoftwareSystems/siren-js-sdk/issues"
+  },
+  "homepage": "https://github.com/KeyValueSoftwareSystems/siren-js-sdk#readme",
+  "devDependencies": {
+    "@rollup/plugin-commonjs": "^25.0.7",
+    "@rollup/plugin-json": "^6.1.0",
+    "@rollup/plugin-node-resolve": "^15.2.3",
+    "@rollup/plugin-terser": "^0.4.4",
+    "@rollup/plugin-typescript": "^11.1.6",
+    "@types/axios": "^0.14.0",
+    "@typescript-eslint/eslint-plugin": "^7.0.2",
+    "husky": "^9.0.11",
+    "rollup": "^4.12.0"
+  },
+  "dependencies": {
+    "axios": "^1.6.7",
+    "promise-polyfill": "^8.3.0",
+    "tslib": "^2.6.2",
+    "whatwg-fetch": "^3.6.20"
+  },
+  "files": [
+    "./dist",
+    "license",
+    "readme"
+  ]
+}
