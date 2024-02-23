@@ -1,8 +1,9 @@
 {
   "name": "test_notification",
-  "version": "1.0.0",
+  "version": "1.0.3",
   "description": "Middleware to interact with REST APIs to manage and display in-app notifications",
-  "main": "dist/siren-js-sdk.js",
+  "main": "dist/siren-js-umd-sdk.js",
+  "module": "dist/siren-js-esm-sdk.js",
   "types": "dist/Siren.d.ts",
   "type": "module",
   "scripts": {
@@ -29,6 +30,7 @@
   },
   "homepage": "https://github.com/KeyValueSoftwareSystems/siren-js-sdk#readme",
   "devDependencies": {
+    "@rollup/plugin-babel": "^6.0.4",
     "@rollup/plugin-commonjs": "^25.0.7",
     "@rollup/plugin-json": "^6.1.0",
     "@rollup/plugin-node-resolve": "^15.2.3",
