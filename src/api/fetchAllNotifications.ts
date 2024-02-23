@@ -9,7 +9,7 @@ const fetchAllNotifications = (
   token: string,
   inAppRecipientId: string,
   params?: FetchNotificationsType
-): Promise<NotificationsApiResponse | null> => {
+): Promise<NotificationsApiResponse> => {
   const path = `api/v2/in-app/recipients/${inAppRecipientId}/notifications`;
 
   const resp: Promise<NotificationsApiResponse> = httpGet({

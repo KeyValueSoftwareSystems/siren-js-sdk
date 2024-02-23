@@ -10,10 +10,10 @@ import {
 import { type HttpOptions, type ErrorLevel } from "../types";
 import type { ErrorCallbackType, SirenErrorType } from "../types";
 
-export function http<T>(
+export function http(
   options: HttpOptions,
   data?: Record<string, string | boolean | number>
-): Promise<T> {
+): Promise<any> {
   const {
     headers = [],
     errorLevel = ErrorLevelType.WARN,
@@ -54,7 +54,7 @@ export function http<T>(
     .then(async (response) => {
       const data = await response.json();
 
-      if (response.ok) return data;
+      if (response.ok) return { data: data.data };
 
       const error = handleFetchError(
         data?.error?.message ||
@@ -64,7 +64,7 @@ export function http<T>(
         onError
       );
 
-      return error;
+      return { error };
     })
     .catch(() => {
       const error = handleFetchError(
@@ -74,7 +74,7 @@ export function http<T>(
         onError
       );
 
-      return error;
+      return { error };
     });
 }
 
@@ -113,26 +113,26 @@ export function httpGet<T>(
   options: HttpOptions,
   data?: Record<string, string | boolean | number>
 ): Promise<T> {
-  return http<T>({ ...options, method: HttpMethodOptions.GET }, data);
+  return http({ ...options, method: HttpMethodOptions.GET }, data);
 }
 
 export function httpPost<T>(
   options: HttpOptions,
   data?: Record<string, string | boolean | number>
 ): Promise<T> {
-  return http<T>({ ...options, method: HttpMethodOptions.POST }, data);
+  return http({ ...options, method: HttpMethodOptions.POST }, data);
 }
 
 export function httpPatch<T>(
   options: HttpOptions,
   data?: Record<string, string | boolean | number>
 ): Promise<T> {
-  return http<T>({ ...options, method: HttpMethodOptions.PATCH }, data);
+  return http({ ...options, method: HttpMethodOptions.PATCH }, data);
 }
 
 export function httpDelete<T>(
   options: HttpOptions,
   data?: Record<string, string | boolean | number>
 ): Promise<T> {
-  return http<T>({ ...options, method: HttpMethodOptions.DELETE }, data);
+  return http({ ...options, method: HttpMethodOptions.DELETE }, data);
 }

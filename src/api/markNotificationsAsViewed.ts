@@ -1,14 +1,15 @@
 import { ErrorLevelType } from "../constants/generic";
 import { httpPatch } from "../services/http";
+import type { MarkAsViewedResponse } from "../types";
 
 const markNotificationsAsViewed = (
   token: string,
   inAppRecipientId: string,
   data: Record<string, string | boolean | number>
-): Promise<any | null> => {
+): Promise<MarkAsViewedResponse> => {
   const path = `api/v2/in-app/recipients/${inAppRecipientId}`;
 
-  const resp = httpPatch(
+  const resp: Promise<MarkAsViewedResponse> = httpPatch(
     {
       path,
       token,

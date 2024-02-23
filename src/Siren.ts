@@ -26,9 +26,10 @@ import type {
   VerifyTokenResponse,
   NotificationDataType,
   SirenErrorType,
-  NotificationDetails,
+  NotificationDataResponse,
   ActionResponse,
   MarkAsViewedResponse,
+  UnviewedCountReturnResponse,
 } from "./types";
 
 export class Siren {
@@ -105,21 +106,19 @@ export class Siren {
   /**
    * Verifies the validity of the user's recipient and token.
    *
-   * @returns {Promise<VerifyTokenResponse | SirenErrorType | null>}
+   * @returns {Promise<VerifyTokenResponse | null>}
    *   - `VerifyTokenResponse` object containing status as SUCCESS.
-   *   - `SirenErrorType` object containing error details if an error occurs.
    *   - `null` if the API fails to return a valid response.
    */
-  async verifyToken(): Promise<VerifyTokenResponse | SirenErrorType | null> {
+  async verifyToken(): Promise<VerifyTokenResponse | null> {
     this.tokenValidationStatus = VerificationStatus.PENDING;
     const res = await verifyToken(this.token, this.recipientId, this.onError);
 
-    if('data' in res) 
+    if ("data" in res)
       this.tokenValidationStatus =
-      res && res.data?.status === VerificationStatus.SUCCESS
-        ? VerificationStatus.SUCCESS
-        : VerificationStatus.FAILED; // api returns null in failed scenarios
-    
+        res && res.data?.status === VerificationStatus.SUCCESS
+          ? VerificationStatus.SUCCESS
+          : VerificationStatus.FAILED; // api returns null in failed scenarios
 
     return res;
   }
@@ -127,22 +126,23 @@ export class Siren {
   /**
    * Retrieves the number of unviewed notifications count for the user.
    *
-   * @returns {Promise<{ unviewedCount: number } | SirenErrorType>}
+   * @returns {Promise<{ unviewedCount: number }>}
    *   - An object containing the `unviewedCount` on success.
-   *   - A `SirenErrorType` object containing error details if an error occurs.
    *
    */
-  async fetchUnviewedNotificationsCount(): Promise<
-    { unviewedCount: number } | SirenErrorType
-    > {
+  async fetchUnviewedNotificationsCount(): Promise<UnviewedCountReturnResponse> {
     this.authorizeUserAction();
     const response = await fetchUnviewedNotificationsCount(
       this.token,
       this.recipientId
     );
 
-    if (response.data) return { unviewedCount: response.data.totalUnviewed };
-    else return response;
+    if (response.data)
+      return {
+        data: { unviewedCount: response.data.totalUnviewed },
+      };
+
+    return { error: response.error };
   }
 
   /**
@@ -150,15 +150,14 @@ export class Siren {
    *
    * @param {FetchNotificationsType} params - Parameters for filtering and sorting notifications.
    *
-   * @returns {Promise<NotificationsApiResponse | SirenErrorType>}
+   * @returns {Promise<NotificationsApiResponse>}
    *   - A `NotificationsApiResponse` object containing fetched notifications, metadata, and pagination information on success.
-   *   - A `SirenErrorType` object containing error details if an error occurs.
    *
    */
 
   async fetchAllNotifications(
     params: FetchNotificationsType
-  ): Promise<NotificationsApiResponse | null> {
+  ): Promise<NotificationsApiResponse> {
     this.authorizeUserAction();
     const response = await fetchAllNotifications(
       this.token,
@@ -166,19 +165,32 @@ export class Siren {
       params
     );
 
-    if (response?.data && response.data.length > 0)
+    if (
+      "data" in response &&
+      response?.data?.length &&
+      response?.data?.length > 0
+    )
       this.latestNotification = response.data[0];
 
     return response;
   }
 
+  /**
+   * Starts a real-time interval for fetching new notifications.
+   *
+   * This method fetches notifications based on the provided parameters and
+   * calls the `onNotificationReceived` callback with the latest data.
+   *
+   * @param {FetchNotificationsType} params - Parameters for filtering notifications.
+   */
   startRealTimeNotificationFetch(params: FetchNotificationsType): void {
     this.authorizeUserAction();
     let lastFetchedCreatedAt =
       params.start ?? this.latestNotification?.createdAt;
 
     this.notificationFetchIntervalId = window.setInterval(async () => {
-      if (this.tokenValidationStatus !== VerificationStatus.SUCCESS) return;
+      if (this.tokenValidationStatus !== VerificationStatus.SUCCESS)
+        return null;
       const response = await fetchAllNotifications(
         this.token,
         this.recipientId,
@@ -190,10 +202,14 @@ export class Siren {
         }
       );
 
-      if (response?.data && response.data.length > 0)
+      if (
+        "data" in response &&
+        response.data?.length &&
+        response.data.length > 0
+      )
         lastFetchedCreatedAt = response.data[0].createdAt;
       if (this.actionCallbacks?.onNotificationReceived)
-        this.actionCallbacks.onNotificationReceived({ data: response?.data });
+        this.actionCallbacks.onNotificationReceived(response);
     }, DATA_FETCH_INTERVAL);
   }
 
@@ -216,8 +232,6 @@ export class Siren {
 
       if (this.actionCallbacks?.onUnViewedCountReceived)
         this.actionCallbacks.onUnViewedCountReceived({ data: response.data });
-
-      return response;
     }, DATA_FETCH_INTERVAL);
   }
 
@@ -228,30 +242,19 @@ export class Siren {
     clearInterval(this.unViewedCountFetchIntervalId);
   }
 
-  private emitMissingParameterError(): SirenErrorType {
-    const response = emitSirenError(
-      SirenErrorTypes.ERROR,
-      ErrorMap.MISSING_PARAMETER.message,
-      ErrorMap.MISSING_PARAMETER.code
-    );
-
-    return response;
-  }
-
   /**
    * Marks a specific notification as read by its ID.
    *
    * @param {string} id - ID of the notification to mark as read.
    *
-   * @returns {Promise<ApiResponse | SirenErrorType>}
-   *   - An `NotificationDetails` object on success, containing details about the notification.
-   *   - A `SirenErrorType` object containing error details if an error occurs.
+   * @returns {Promise<NotificationDataType>}
+   *   - An `NotificationDataType` object on success, containing details about the notification.
    *
    */
 
   async markNotificationAsReadById(
     id: string
-  ): Promise<NotificationDetails | SirenErrorType> {
+  ): Promise<NotificationDataResponse> {
     this.authorizeUserAction();
     let response;
 
@@ -264,12 +267,11 @@ export class Siren {
   /**
    * Marks all notifications as read
    *
-   * @returns {Promise<ActionResponse | SirenErrorType>}
+   * @returns {Promise<ActionResponse>}
    *   - An `ActionResponse` object on success, contains "SUCCESS" as data.
-   *   - A `SirenErrorType` object containing error details if an error occurs.
    */
 
-  async markAllNotificationsAsRead(): Promise<ActionResponse | SirenErrorType> {
+  async markAllNotificationsAsRead(): Promise<ActionResponse> {
     this.authorizeUserAction();
     let response;
 
@@ -288,13 +290,11 @@ export class Siren {
    *
    * @param {string} id - The ID of the notification to delete.
    *
-   * @returns {Promise<ActionResponse | SirenErrorType>}
+   * @returns {Promise<ActionResponse>}
    *   - An `ActionResponse` object on success, containing details about the operation.
-   *   - A `SirenErrorType` object containing error details if an error occurs.
    */
-  async deleteNotificationById(
-    id: string
-  ): Promise<ActionResponse | SirenErrorType> {
+
+  async deleteNotificationById(id: string): Promise<ActionResponse> {
     this.authorizeUserAction();
     let response;
 
@@ -308,11 +308,10 @@ export class Siren {
   /**
    * Delete all notifications for the user.
    *
-   * @returns {Promise<ActionResponse | SirenErrorType>}
+   * @returns {Promise<ActionResponse>}
    *   - An `ActionResponse` object on success, containing details about the operation.
-   *   - A `SirenErrorType` object containing error details if an error occurs.
    */
-  async clearAllNotifications(): Promise<ActionResponse | SirenErrorType> {
+  async clearAllNotifications(): Promise<ActionResponse> {
     this.authorizeUserAction();
     let response;
 
@@ -329,14 +328,11 @@ export class Siren {
   /**
    * Marks all notifications as viewed for the current user.
    *
-   * @returns {Promise<MarkAsViewedResponse | SirenErrorType>}
+   * @returns {Promise<MarkAsViewedResponse>}
    *   - A `MarkAsViewedResponse` object on success, containing details about the operation.
-   *   - A `SirenErrorType` object containing error details if an error occurs.
    *
    */
-  async markNotificationsAsViewed(): Promise<
-    MarkAsViewedResponse | SirenErrorType
-    > {
+  async markNotificationsAsViewed(): Promise<MarkAsViewedResponse> {
     this.authorizeUserAction();
     let response;
 
@@ -345,9 +341,18 @@ export class Siren {
         lastOpenedAt: this.latestNotification.createdAt,
       });
     else response = this.emitMissingParameterError();
-    console.log("markNotificationsAsViewed", response);
 
     return response;
+  }
+
+  private emitMissingParameterError(): { error: SirenErrorType } {
+    const error = emitSirenError(
+      SirenErrorTypes.ERROR,
+      ErrorMap.MISSING_PARAMETER.message,
+      ErrorMap.MISSING_PARAMETER.code
+    );
+
+    return { error };
   }
 
   private authorizeUserAction() {

@@ -2,7 +2,6 @@ import { ErrorLevelType } from "../constants/generic";
 import { httpGet } from "../services/http";
 import type {
   ErrorCallbackType,
-  SirenErrorType,
   VerifyTokenResponse,
 } from "../types";
 
@@ -10,10 +9,10 @@ const verifyToken = (
   token: string,
   inAppRecipientId: string,
   onError: ErrorCallbackType
-): Promise<VerifyTokenResponse | SirenErrorType> => {
+): Promise<VerifyTokenResponse> => {
   const path = `api/v2/in-app/recipients/${inAppRecipientId}/verify-token`;
 
-  const resp: Promise<VerifyTokenResponse | SirenErrorType> = httpGet({
+  const resp: Promise<VerifyTokenResponse> = httpGet({
     path,
     token,
     errorLevel: ErrorLevelType.ERROR,

@@ -1,13 +1,14 @@
 import { ErrorLevelType } from "../constants/generic";
 import { httpGet } from "../services/http";
+import type { UnviewedCountApiResponse } from "../types";
 
 const fetchUnviewedNotificationsCount = (
   token: string,
   inAppRecipientId: string
-): Promise<any | null> => {
+): Promise<UnviewedCountApiResponse> => {
   const path = `api/v2/in-app/recipients/${inAppRecipientId}`;
 
-  const resp = httpGet({
+  const resp: Promise<UnviewedCountApiResponse> = httpGet({
     path,
     token,
     errorLevel: ErrorLevelType.ERROR,

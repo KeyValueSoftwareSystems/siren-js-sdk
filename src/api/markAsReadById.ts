@@ -1,15 +1,15 @@
 import { ErrorLevelType } from "../constants/generic";
 import { httpPatch } from "../services/http";
-import type { NotificationDetails, SirenErrorType } from "../types";
+import type { NotificationDataResponse } from "../types";
 
 const markAsReadById = (
   token: string,
   inAppRecipientId: string,
   inAppNotificationId: string
-): Promise<NotificationDetails | SirenErrorType> => {
+): Promise<NotificationDataResponse> => {
   const path = `api/v2/in-app/recipients/${inAppRecipientId}/notifications/${inAppNotificationId}`;
 
-  const resp: Promise<NotificationDetails | SirenErrorType> = httpPatch(
+  const resp: Promise<NotificationDataResponse> = httpPatch(
     {
       path,
       token,

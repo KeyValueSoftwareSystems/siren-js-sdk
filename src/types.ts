@@ -1,8 +1,8 @@
 import "promise-polyfill/src/polyfill";
 
 export interface NotificationsApiResponse {
-  data?: NotificationDataType[];
-  error?: SirenErrorType;
+  data?: NotificationDataType[] | null;
+  error?: SirenErrorType | null;
 }
 
 export interface NotificationDataType {
@@ -38,8 +38,8 @@ export interface UnviewedCountApiResponse {
     providerIntegrationId: string;
     lastOpenedAt: string;
     totalUnviewed: number;
-  };
-  error?: SirenErrorType;
+  } | null;
+  error?: SirenErrorType | null;
 }
 
 export type SirenErrorType = {
@@ -118,7 +118,7 @@ type InAppRecipient = {
   lastOpenedAt: string;
 };
 
-export type UnViewedCountResponse = {
+export type UnViewedCountApiResponse = {
   id: string;
   createdAt: string;
   updatedAt: string;
@@ -136,13 +136,15 @@ export type UnViewedCountResponse = {
 export type VerifyTokenResponse = {
   data?: {
     status: string;
-  };
+  } | null;
+  error?: SirenErrorType | null;
 };
 
 export type ActionResponse = {
-  data: {
+  data?: {
     status: string;
-  };
+  } | null;
+  error?: SirenErrorType | null;
 };
 
 export type NotificationDetails = {
@@ -161,4 +163,22 @@ export type NotificationDetails = {
   requestId: string;
 };
 
-export type MarkAsViewedResponse = Omit<UnViewedCountResponse, "totalUnviewed">;
+export type MarkAsViewedResponse = {
+  data?: Omit<UnViewedCountApiResponse, "totalUnviewed"> | null;
+  error?: SirenErrorType | null;
+};
+
+export type ApiResponse = {
+  data?: any;
+  error?: SirenErrorType | null;
+};
+
+export type NotificationDataResponse = {
+  data?: NotificationDetails | null;
+  error?: SirenErrorType | null;
+};
+
+export type UnviewedCountReturnResponse = {
+  data?: { unviewedCount: number } | null;
+  error?: SirenErrorType | null;
+};
