@@ -4,12 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>CDN Client</title>
-    <script src="https://app.sirenapp.io/dist/siren-js-sdk.js"></script>
+    <script src="http://localhost:8081/dist/siren-js-umd-sdk.js"></script>
     <link rel="icon" href="https://app.sirenapp.io/assets/mail/siren.svg" type="image/svg" />
   </head>
 
   <body>
     <div class="container">
+      <div class="top-container">
       <h1>CDN Client</h1>
       <div class="wrapper">
         <button class="button" onclick="getUnviewedCount()">FETCH UNVIEWED COUNT</button>
@@ -28,14 +29,16 @@
       </div>
 
       <div class="wrapper">
-        <button class="button" onclick="startNotificationsPolling()">START POLLING</button>
-        <button class="button" onclick="stopNotificationsPolling()">STOP POLLING</button>
+        <button class="button" onclick="startNotificationsRealTimeFetch()">START REAL TIME NOTIFICATION FETCH</button>
+        <button class="button" onclick="stopNotificationsRealTimeFetch()">STOP REAL TIME NOTIFICATION FETCH</button>
       </div>
       <div class="wrapper">
-        <button class="button" onclick="startUnviewedCountPolling()">START COUNT POLLING</button>
-        <button class="button" onclick="stopUnviewedCountPolling()">STOP COUNT POLLING</button>
-        <div class="textWrapper" id="poll-info">Click start to begin polling.</div>
+        <button class="button" onclick="startUnviewedCountRealTimeFetch()">START REAL TIME COUNT FETCH</button>
+        <button class="button" onclick="stopUnviewedCountRealTimeFetch()">STOP REAL TIME COUNT FETCH</button>
       </div>
+      <h1>Logs</h1>
+    </div>
+      <div id="output" class="console"></div>
     </div>
   </body>
 
@@ -52,14 +55,16 @@
         token: recipientToken,
         recipientId: recipientID,
         onError: (error) => {
-          console.log('API error:', error);
+          console.log('Error callback:', error);
         },
         actionCallbacks:{
           onNotificationReceived: (response) => {
-            console.log('API response:', response);
+            if(response.data.length > 0)
+              document.getElementById("output").innerHTML = 'New Notifications ' + JSON.stringify(response, null, 2);
           },
           onUnViewedCountReceived:(response) => {
-            console.log('API response:', response.data.totalUnviewed);
+            if(response.data)
+              document.getElementById("output").innerHTML = 'Latest unviewed count ' + JSON.stringify(response, null, 2);
           },
         },
         dataFetchIntervalsInMilliSeconds:{
@@ -74,6 +79,7 @@
     async function getUnviewedCount() {
       if (sirenWeb) {
         const res = await sirenWeb.fetchUnviewedNotificationsCount();
+        document.getElementById("output").innerHTML = 'Unviewed Count ' + JSON.stringify(res, null, 2);
         console.log('Unviewed Count', res);
       }
     }
@@ -81,64 +87,77 @@
     async function getAllNotifications() {
       if (sirenWeb) {
         const res = await sirenWeb.fetchAllNotifications({ page: 0, size: 10});
+        document.getElementById("output").innerHTML = 'Notification List ' + JSON.stringify(res, null, 2);
         console.log('Notifications', res);
       }
     }
 
-    function startNotificationsPolling() {
+    function startNotificationsRealTimeFetch() {
+      document.getElementById("output").innerHTML = '';
       if (sirenWeb) {
         sirenWeb.startRealTimeNotificationFetch({ page: 0, size: 10 });
       }
     }
 
-    function stopNotificationsPolling() {
+    function stopNotificationsRealTimeFetch() {
       if (sirenWeb) {
         sirenWeb.stopRealTimeNotificationFetch();
+        document.getElementById("output").innerHTML = 'Fetch disabled';
       }
     }
 
-    function startUnviewedCountPolling() {
+    function startUnviewedCountRealTimeFetch() {
+      document.getElementById("output").innerHTML = '';
       if (sirenWeb) {
         sirenWeb.startRealTimeUnviewedCountFetch({ page: 0, size: 10 });
       }
     }
 
-    function stopUnviewedCountPolling() {
+    function stopUnviewedCountRealTimeFetch() {
       if (sirenWeb) {
         sirenWeb.stopRealTimeUnviewedCountFetch();
+        document.getElementById("output").innerHTML = 'Fetch disabled';
       }
     }
 
 
     async function markAsReadById() {
       if (sirenWeb) {
-        console.log('mark sa read')
-        await sirenWeb.markNotificationAsReadById(notificationId);
+        const res = await sirenWeb.markNotificationAsReadById(notificationId);
+        document.getElementById("output").innerHTML = 'Mark Notification as Read ' + JSON.stringify(res, null, 2);
+        console.log('markNotificationAsReadById', res);
       }
     }
 
     async function markAllAsRead() {
       if (sirenWeb) {
-        console.log('markAllNotificationsAsRead')
-        await sirenWeb.markAllNotificationsAsRead();
+       const res= await sirenWeb.markAllNotificationsAsRead(new Date().toISOString());
+       document.getElementById("output").innerHTML = 'Mark All as Read ' + JSON.stringify(res, null, 2);
+       console.log('markAllNotificationsAsRead', res);
       }
     }
 
     async function deleteById() {
       if (sirenWeb) {
-        await sirenWeb.deleteNotificationById(notificationId);
+       const res= await sirenWeb.deleteNotificationById(notificationId);
+       document.getElementById("output").innerHTML = 'Delete Notification ' + JSON.stringify(res, null, 2);
+       console.log('deleteNotificationById', res);
       }
     }
 
     async function clearAll() {
       if (sirenWeb) {
-        await sirenWeb.clearAllNotifications();
+       const res = await sirenWeb.clearAllNotifications(new Date().toISOString());
+       document.getElementById("output").innerHTML = 'Delete All Notification ' + JSON.stringify(res, null, 2);
+       console.log('clearAllNotifications', res);
       }
     }
 
     async function markAsViewed() {
       if (sirenWeb) {
-        await sirenWeb.markNotificationsAsViewed();
+        const res = await sirenWeb.markNotificationsAsViewed(new Date().toISOString());
+        document.getElementById("output").innerHTML = 'Mark Notifications as viewed ' + JSON.stringify(res, null, 2);
+        console.log('markAllNotificationsAsRead', res);
       }
     }
   </script>
@@ -148,11 +167,12 @@
       margin: 0;
       font-family: system-ui, 'Open Sans', 'Helvetica Neue', sans-serif;
     }
-
     .container {
       height: 100vh;
       width: 100vw;
       background: #ffece5;
+    }
+    .top-container {
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -172,7 +192,7 @@
       background-color: #f56630;
       color: #ffffff;
       height: 40px;
-      width: 250px;
+      width: 300px;
       border: none;
       outline: none;
       padding: 0 20px;
@@ -181,6 +201,12 @@
       margin: 0;
       margin-right: 6px;
       white-space: nowrap;
+    }
+    .console {
+      height: 500px;
+      margin-left: 5%;
+      margin-right: 5%;
+      overflow-y: scroll;
     }
   </style>
 </html>
