@@ -1,0 +1,11 @@
+{
+  "name": "cdn-client",
+  "version": "1.0.0",
+  "description": "A client cdn for Siren SDK",
+  "scripts": {
+    "dev": "npx serve -p 8081"
+  },
+  "dependencies": {
+    "serve": "^14.2.1"
+  }
+}

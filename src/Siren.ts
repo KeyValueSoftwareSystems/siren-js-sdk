@@ -1,3 +1,384 @@
-export class Siren {}
+import SirenError from "./error";
+import {
+  verifyToken,
+  fetchUnviewedNotificationsCount,
+  fetchAllNotifications,
+  markAsReadById,
+  notificationsBulkUpdates,
+  deleteNotificationById,
+  markNotificationsAsViewed,
+} from "./api";
+import {
+  BulkUpdateType,
+  VerificationStatus,
+  ErrorMap,
+  SirenErrorTypes,
+  DATA_FETCH_INTERVAL,
+} from "./constants/generic";
+import { getStartDate, sanitizeSession, emitSirenError } from "./utils";
+
+import type {
+  ErrorCallbackType,
+  FetchNotificationsType,
+  InitConfigType,
+  ActionCallbackType,
+  NotificationsApiResponse,
+  VerifyTokenResponse,
+  NotificationDataType,
+  SirenErrorType,
+  NotificationDataResponse,
+  ActionResponse,
+  MarkAsViewedResponse,
+  UnviewedCountReturnResponse,
+} from "./types";
+
+export class Siren {
+  private token: string;
+  private recipientId: string;
+  private onError: ErrorCallbackType;
+  private notificationFetchIntervalId: number | undefined;
+  private unViewedCountFetchIntervalId: number | undefined;
+  private latestNotification: NotificationDataType | null = null;
+  private actionCallbacks: ActionCallbackType | undefined;
+  private tokenValidationStatus: VerificationStatus =
+    VerificationStatus.PENDING;
+  /**
+   * Binds specific class methods to ensure the correct `this` context when called.
+   * This is necessary for methods that are used asynchronously or passed as callbacks.
+   * @private
+   */
+  private bindMethods() {
+    this.verifyToken = this.verifyToken.bind(this);
+    this.fetchUnviewedNotificationsCount =
+      this.fetchUnviewedNotificationsCount.bind(this);
+    this.fetchAllNotifications = this.fetchAllNotifications.bind(this);
+    this.startRealTimeNotificationFetch =
+      this.startRealTimeNotificationFetch.bind(this);
+    this.startRealTimeUnviewedCountFetch =
+      this.startRealTimeUnviewedCountFetch.bind(this);
+    this.stopRealTimeNotificationFetch =
+      this.stopRealTimeNotificationFetch.bind(this);
+    this.stopRealTimeUnviewedCountFetch =
+      this.stopRealTimeUnviewedCountFetch.bind(this);
+    this.markNotificationAsReadById =
+      this.markNotificationAsReadById.bind(this);
+    this.markAllNotificationsAsRead =
+      this.markAllNotificationsAsRead.bind(this);
+    this.deleteNotificationById = this.deleteNotificationById.bind(this);
+    this.clearAllNotifications = this.clearAllNotifications.bind(this);
+    this.markNotificationsAsViewed = this.markNotificationsAsViewed.bind(this);
+  }
+  /**
+   * Creates a new `Siren` instance with the provided configuration.
+   *
+   * @param {InitConfigType} config - Configuration options for the Siren instance.
+   * @param {string} config.token - User's session token.
+   * @param {string} config.recipientId - User's Siren recipient ID.
+   * @param {(response: SirenErrorType) => void} config.onError - Callback for handling errors.
+   * @param {ActionCallbackType} [config.actionCallbacks] - Callbacks for different notification actions.
+   *
+   * @throws {SirenError} If validation fails
+   */
+  constructor({
+    token,
+    recipientId,
+    onError,
+    actionCallbacks,
+  }: InitConfigType) {
+    const session = sanitizeSession(token, recipientId, onError);
+
+    if (session.data === null)
+      throw new SirenError(
+        SirenErrorTypes.CONFIG_ERROR,
+        session.error ?? "",
+        session.code ?? ""
+      );
+
+    this.token = session.data?.token || "";
+    this.recipientId = session.data?.recipientId || "";
+    this.onError = session.data?.onError;
+    this.actionCallbacks = actionCallbacks;
+
+    if (session.data) this.verifyToken();
+    this.bindMethods();
+  }
+
+  /**
+   * Verifies the validity of the user's recipient and token.
+   *
+   * @returns {Promise<VerifyTokenResponse | null>}
+   *   - `VerifyTokenResponse` object containing status as SUCCESS.
+   *   - `null` if the API fails to return a valid response.
+   */
+  async verifyToken(): Promise<VerifyTokenResponse | null> {
+    this.tokenValidationStatus = VerificationStatus.PENDING;
+    const res = await verifyToken(this.token, this.recipientId, this.onError);
+
+    if ("data" in res)
+      this.tokenValidationStatus =
+        res && res.data?.status === VerificationStatus.SUCCESS
+          ? VerificationStatus.SUCCESS
+          : VerificationStatus.FAILED; // api returns null in failed scenarios
+
+    return res;
+  }
+
+  /**
+   * Retrieves the number of unviewed notifications count for the user.
+   *
+   * @returns {Promise<{ unviewedCount: number }>}
+   *   - An object containing the `unviewedCount` on success.
+   *
+   */
+  async fetchUnviewedNotificationsCount(): Promise<UnviewedCountReturnResponse> {
+    this.authorizeUserAction();
+    const response = await fetchUnviewedNotificationsCount(
+      this.token,
+      this.recipientId
+    );
+
+    if (response.data)
+      return {
+        data: { unviewedCount: response.data.totalUnviewed },
+        error: null,
+      };
+
+    return { data: null, error: response.error };
+  }
+
+  /**
+   * Fetches all notifications.
+   *
+   * @param {FetchNotificationsType} params - Parameters for filtering and sorting notifications.
+   *
+   * @returns {Promise<NotificationsApiResponse>}
+   *   - A `NotificationsApiResponse` object containing fetched notifications, metadata, and pagination information on success.
+   *
+   */
+
+  async fetchAllNotifications(
+    params: FetchNotificationsType
+  ): Promise<NotificationsApiResponse> {
+    this.authorizeUserAction();
+    const response = await fetchAllNotifications(
+      this.token,
+      this.recipientId,
+      params
+    );
+
+    if (
+      "data" in response &&
+      response?.data?.length &&
+      response?.data?.length > 0
+    )
+      this.latestNotification = response.data[0];
+
+    return response;
+  }
+
+  /**
+   * Starts a real-time interval for fetching new notifications.
+   *
+   * This method fetches notifications based on the provided parameters and
+   * calls the `onNotificationReceived` callback with the latest data.
+   *
+   * @param {FetchNotificationsType} params - Parameters for filtering notifications.
+   */
+  startRealTimeNotificationFetch(params: FetchNotificationsType): void {
+    this.authorizeUserAction();
+    let lastFetchedCreatedAt =
+      params.start ??
+      this.latestNotification?.createdAt ??
+      new Date().toISOString();
+
+    this.notificationFetchIntervalId = window.setInterval(async () => {
+      if (this.tokenValidationStatus !== VerificationStatus.SUCCESS)
+        return null;
+      const response = await fetchAllNotifications(
+        this.token,
+        this.recipientId,
+        {
+          ...params,
+          ...(lastFetchedCreatedAt && {
+            start: getStartDate(lastFetchedCreatedAt),
+          }),
+        }
+      );
+
+      if (
+        "data" in response &&
+        response.data?.length &&
+        response.data.length > 0
+      )
+        lastFetchedCreatedAt = response.data[0].createdAt;
+      if (this.actionCallbacks?.onNotificationReceived)
+        this.actionCallbacks.onNotificationReceived(response);
+    }, DATA_FETCH_INTERVAL);
+  }
+
+  /**
+   * Stops the real-time notification fetching, if active.
+   */
+  stopRealTimeNotificationFetch(): void {
+    clearInterval(this.notificationFetchIntervalId);
+  }
+
+  startRealTimeUnviewedCountFetch(): void {
+    this.authorizeUserAction();
+
+    this.unViewedCountFetchIntervalId = window.setInterval(async () => {
+      if (this.tokenValidationStatus !== VerificationStatus.SUCCESS) return;
+      const response = await fetchUnviewedNotificationsCount(
+        this.token,
+        this.recipientId
+      );
+
+      if (this.actionCallbacks?.onUnViewedCountReceived)
+        this.actionCallbacks.onUnViewedCountReceived({ data: response.data });
+    }, DATA_FETCH_INTERVAL);
+  }
+
+  /**
+   * Stops the real-time unviewed notification count fetching , if active.
+   */
+  stopRealTimeUnviewedCountFetch(): void {
+    clearInterval(this.unViewedCountFetchIntervalId);
+  }
+
+  /**
+   * Marks a specific notification as read by its ID.
+   *
+   * @param {string} id - ID of the notification to mark as read.
+   *
+   * @returns {Promise<NotificationDataType>}
+   *   - An `NotificationDataType` object on success, containing details about the notification.
+   *
+   */
+
+  async markNotificationAsReadById(
+    id: string
+  ): Promise<NotificationDataResponse> {
+    this.authorizeUserAction();
+    let response;
+
+    if (id) response = await markAsReadById(this.token, this.recipientId, id);
+    else response = this.emitMissingParameterError();
+
+    return response;
+  }
+
+  /**
+   * Marks all notifications as read
+   *
+   * @param {string} startDate - The date up to which notifications should be marked as read.
+   *
+   * @returns {Promise<ActionResponse>}
+   *   - An `ActionResponse` object on success, contains "SUCCESS" as data.
+   */
+
+  async markAllNotificationsAsRead(startDate: string): Promise<ActionResponse> {
+    this.authorizeUserAction();
+    let response;
+
+    if (startDate)
+      response = await notificationsBulkUpdates(this.token, this.recipientId, {
+        until: startDate,
+        operation: BulkUpdateType.MARK_AS_READ,
+      });
+    else response = this.emitMissingParameterError();
+
+    return response;
+  }
+
+  /**
+   * Deletes a specific notification by its ID.
+   *
+   * @param {string} id - The ID of the notification to delete.
+   *
+   * @returns {Promise<ActionResponse>}
+   *   - An `ActionResponse` object on success, containing details about the operation.
+   */
+
+  async deleteNotificationById(id: string): Promise<ActionResponse> {
+    this.authorizeUserAction();
+    let response;
+
+    if (id)
+      response = await deleteNotificationById(this.token, this.recipientId, id);
+    else response = this.emitMissingParameterError();
+
+    return response;
+  }
+
+  /**
+   * Delete all notifications for the user.
+   *
+   * @param {string} startDate - The date up to which notifications should be cleared.
+   *
+   * @returns {Promise<ActionResponse>}
+   *   - An `ActionResponse` object on success, containing details about the operation.
+   */
+  async clearAllNotifications(startDate: string): Promise<ActionResponse> {
+    this.authorizeUserAction();
+    let response;
+
+    if (startDate)
+      response = await notificationsBulkUpdates(this.token, this.recipientId, {
+        until: startDate,
+        operation: BulkUpdateType.MARK_AS_DELETED,
+      });
+    else response = this.emitMissingParameterError();
+
+    return response;
+  }
+
+  /**
+   * Marks all notifications as viewed for the current user.
+   * @param {string} startDate - The date up to which notifications should be marked as viewed.
+   *
+   * @returns {Promise<MarkAsViewedResponse>}
+   *   - A `MarkAsViewedResponse` object on success, containing details about the operation.
+   *
+   */
+  async markNotificationsAsViewed(
+    startDate: string
+  ): Promise<MarkAsViewedResponse> {
+    this.authorizeUserAction();
+    let response;
+
+    if (startDate)
+      response = await markNotificationsAsViewed(this.token, this.recipientId, {
+        lastOpenedAt: startDate,
+      });
+    else response = this.emitMissingParameterError();
+
+    return response;
+  }
+
+  private emitMissingParameterError(): { data: null; error: SirenErrorType } {
+    const error = emitSirenError(
+      SirenErrorTypes.ERROR,
+      ErrorMap.MISSING_PARAMETER.message,
+      ErrorMap.MISSING_PARAMETER.code
+    );
+
+    return { data: null, error };
+  }
+
+  private authorizeUserAction() {
+    if (this?.tokenValidationStatus === VerificationStatus.FAILED) {
+      const errorObj = new SirenError(
+        SirenErrorTypes.ERROR,
+        ErrorMap.TOKEN_VERIFICATION_FAILED.message,
+        ErrorMap.TOKEN_VERIFICATION_FAILED.code
+      );
+
+      if (this.onError) this.onError(errorObj.getError());
+      throw errorObj;
+    }
+
+    return true;
+  }
+}
 
 if (window) window.Siren = Siren;

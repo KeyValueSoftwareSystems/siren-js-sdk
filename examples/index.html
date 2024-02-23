@@ -1,0 +1,186 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CDN Client</title>
+    <script src="https://app.sirenapp.io/dist/siren-js-sdk.js"></script>
+    <link rel="icon" href="https://app.sirenapp.io/assets/mail/siren.svg" type="image/svg" />
+  </head>
+
+  <body>
+    <div class="container">
+      <h1>CDN Client</h1>
+      <div class="wrapper">
+        <button class="button" onclick="getUnviewedCount()">FETCH UNVIEWED COUNT</button>
+        <button class="button" onclick="getAllNotifications()">FETCH ALL NOTIFICATIONS</button>
+        <button class="button" onclick="markAsViewed()">MARK AS VIEWED</button>
+      </div>
+
+      <div class="wrapper">
+        <button class="button" onclick="markAsReadById()">MARK AS READ BY ID</button>
+        <button class="button" onclick="markAllAsRead()">MARK ALL AS READ</button>
+      </div>
+
+      <div class="wrapper">
+        <button class="button" onclick="deleteById()">DELETE BY ID</button>
+        <button class="button" onclick="clearAll()">CLEAR ALL</button>
+      </div>
+
+      <div class="wrapper">
+        <button class="button" onclick="startNotificationsPolling()">START POLLING</button>
+        <button class="button" onclick="stopNotificationsPolling()">STOP POLLING</button>
+      </div>
+      <div class="wrapper">
+        <button class="button" onclick="startUnviewedCountPolling()">START COUNT POLLING</button>
+        <button class="button" onclick="stopUnviewedCountPolling()">STOP COUNT POLLING</button>
+        <div class="textWrapper" id="poll-info">Click start to begin polling.</div>
+      </div>
+    </div>
+  </body>
+
+  <script>
+    var sirenWeb;
+    var element = document.querySelector('#poll-info');
+
+    const recipientToken = '1b961622e24c4a118a4108123d645c28';
+    const recipientID = '6018ebd1-683c-4397-a903-5ce9ea94bcd7';
+    const notificationId = 'f6afcc5c-316c-4d8b-bb3f-9c29e6902de3';
+
+    if (Siren) {
+      sirenWeb = new Siren({
+        token: recipientToken,
+        recipientId: recipientID,
+        onError: (error) => {
+          console.log('API error:', error);
+        },
+        actionCallbacks:{
+          onNotificationReceived: (response) => {
+            console.log('API response:', response);
+          },
+          onUnViewedCountReceived:(response) => {
+            console.log('API response:', response.data.totalUnviewed);
+          },
+        },
+        dataFetchIntervalsInMilliSeconds:{
+          notificationFetch: 2000,
+          unViewedCountFetch: 2000
+        }
+        
+      }
+      );
+    }
+
+    async function getUnviewedCount() {
+      if (sirenWeb) {
+        const res = await sirenWeb.fetchUnviewedNotificationsCount();
+        console.log('Unviewed Count', res);
+      }
+    }
+
+    async function getAllNotifications() {
+      if (sirenWeb) {
+        const res = await sirenWeb.fetchAllNotifications({ page: 0, size: 10});
+        console.log('Notifications', res);
+      }
+    }
+
+    function startNotificationsPolling() {
+      if (sirenWeb) {
+        sirenWeb.startRealTimeNotificationFetch({ page: 0, size: 10 });
+      }
+    }
+
+    function stopNotificationsPolling() {
+      if (sirenWeb) {
+        sirenWeb.stopRealTimeNotificationFetch();
+      }
+    }
+
+    function startUnviewedCountPolling() {
+      if (sirenWeb) {
+        sirenWeb.startRealTimeUnviewedCountFetch({ page: 0, size: 10 });
+      }
+    }
+
+    function stopUnviewedCountPolling() {
+      if (sirenWeb) {
+        sirenWeb.stopRealTimeUnviewedCountFetch();
+      }
+    }
+
+
+    async function markAsReadById() {
+      if (sirenWeb) {
+        console.log('mark sa read')
+        await sirenWeb.markNotificationAsReadById(notificationId);
+      }
+    }
+
+    async function markAllAsRead() {
+      if (sirenWeb) {
+        console.log('markAllNotificationsAsRead')
+        await sirenWeb.markAllNotificationsAsRead();
+      }
+    }
+
+    async function deleteById() {
+      if (sirenWeb) {
+        await sirenWeb.deleteNotificationById(notificationId);
+      }
+    }
+
+    async function clearAll() {
+      if (sirenWeb) {
+        await sirenWeb.clearAllNotifications();
+      }
+    }
+
+    async function markAsViewed() {
+      if (sirenWeb) {
+        await sirenWeb.markNotificationsAsViewed();
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, 'Open Sans', 'Helvetica Neue', sans-serif;
+    }
+
+    .container {
+      height: 100vh;
+      width: 100vw;
+      background: #ffece5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wrapper {
+      margin: 10px 0;
+    }
+
+    .textWrapper {
+      padding-top: 6px;
+      text-align: center;
+    }
+
+    .button {
+      background-color: #f56630;
+      color: #ffffff;
+      height: 40px;
+      width: 250px;
+      border: none;
+      outline: none;
+      padding: 0 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      margin: 0;
+      margin-right: 6px;
+      white-space: nowrap;
+    }
+  </style>
+</html>
