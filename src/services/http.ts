@@ -54,7 +54,7 @@ export function http(
     .then(async (response) => {
       const data = await response.json();
 
-      if (response.ok) return { data: data.data };
+      if (response.ok) return { data: data.data, error: null };
 
       const error = handleFetchError(
         data?.error?.message ||
@@ -64,7 +64,7 @@ export function http(
         onError
       );
 
-      return { error };
+      return { data: null, error };
     })
     .catch(() => {
       const error = handleFetchError(
@@ -74,7 +74,7 @@ export function http(
         onError
       );
 
-      return { error };
+      return { data: null, error };
     });
 }
 

@@ -8,7 +8,7 @@ export default {
   input: 'src/Siren.ts',
   output: {
     file: 'dist/siren-js-sdk.js',
-    format: 'umd',
+    format: 'esm',
     name: 'siren-js-sdk',
     sourcemap: true
   },
@@ -22,6 +22,6 @@ export default {
       declaration: true,
       sourceMap: true
     }),
-    terser()
+    terser(),
   ]
 };

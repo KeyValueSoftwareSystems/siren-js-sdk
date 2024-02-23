@@ -140,9 +140,10 @@ export class Siren {
     if (response.data)
       return {
         data: { unviewedCount: response.data.totalUnviewed },
+        error: null,
       };
 
-    return { error: response.error };
+    return { data: null, error: response.error };
   }
 
   /**
@@ -186,7 +187,9 @@ export class Siren {
   startRealTimeNotificationFetch(params: FetchNotificationsType): void {
     this.authorizeUserAction();
     let lastFetchedCreatedAt =
-      params.start ?? this.latestNotification?.createdAt;
+      params.start ??
+      this.latestNotification?.createdAt ??
+      new Date().toISOString();
 
     this.notificationFetchIntervalId = window.setInterval(async () => {
       if (this.tokenValidationStatus !== VerificationStatus.SUCCESS)
@@ -267,17 +270,19 @@ export class Siren {
   /**
    * Marks all notifications as read
    *
+   * @param {string} startDate - The date up to which notifications should be marked as read.
+   *
    * @returns {Promise<ActionResponse>}
    *   - An `ActionResponse` object on success, contains "SUCCESS" as data.
    */
 
-  async markAllNotificationsAsRead(): Promise<ActionResponse> {
+  async markAllNotificationsAsRead(startDate: string): Promise<ActionResponse> {
     this.authorizeUserAction();
     let response;
 
-    if (this.latestNotification?.createdAt)
+    if (startDate)
       response = await notificationsBulkUpdates(this.token, this.recipientId, {
-        until: this.latestNotification.createdAt,
+        until: startDate,
         operation: BulkUpdateType.MARK_AS_READ,
       });
     else response = this.emitMissingParameterError();
@@ -308,16 +313,18 @@ export class Siren {
   /**
    * Delete all notifications for the user.
    *
+   * @param {string} startDate - The date up to which notifications should be cleared.
+   *
    * @returns {Promise<ActionResponse>}
    *   - An `ActionResponse` object on success, containing details about the operation.
    */
-  async clearAllNotifications(): Promise<ActionResponse> {
+  async clearAllNotifications(startDate: string): Promise<ActionResponse> {
     this.authorizeUserAction();
     let response;
 
-    if (this.latestNotification?.createdAt)
+    if (startDate)
       response = await notificationsBulkUpdates(this.token, this.recipientId, {
-        until: this.latestNotification.createdAt,
+        until: startDate,
         operation: BulkUpdateType.MARK_AS_DELETED,
       });
     else response = this.emitMissingParameterError();
@@ -327,32 +334,35 @@ export class Siren {
 
   /**
    * Marks all notifications as viewed for the current user.
+   * @param {string} startDate - The date up to which notifications should be marked as viewed.
    *
    * @returns {Promise<MarkAsViewedResponse>}
    *   - A `MarkAsViewedResponse` object on success, containing details about the operation.
    *
    */
-  async markNotificationsAsViewed(): Promise<MarkAsViewedResponse> {
+  async markNotificationsAsViewed(
+    startDate: string
+  ): Promise<MarkAsViewedResponse> {
     this.authorizeUserAction();
     let response;
 
-    if (this.latestNotification?.createdAt)
+    if (startDate)
       response = await markNotificationsAsViewed(this.token, this.recipientId, {
-        lastOpenedAt: this.latestNotification.createdAt,
+        lastOpenedAt: startDate,
       });
     else response = this.emitMissingParameterError();
 
     return response;
   }
 
-  private emitMissingParameterError(): { error: SirenErrorType } {
+  private emitMissingParameterError(): { data: null; error: SirenErrorType } {
     const error = emitSirenError(
       SirenErrorTypes.ERROR,
       ErrorMap.MISSING_PARAMETER.message,
       ErrorMap.MISSING_PARAMETER.code
     );
 
-    return { error };
+    return { data: null, error };
   }
 
   private authorizeUserAction() {

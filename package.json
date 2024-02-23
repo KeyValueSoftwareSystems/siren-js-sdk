@@ -1,5 +1,5 @@
 {
-  "name": "@siren/js-sdk",
+  "name": "test_notification",
   "version": "1.0.0",
   "description": "Middleware to interact with REST APIs to manage and display in-app notifications",
   "main": "dist/siren-js-sdk.js",
