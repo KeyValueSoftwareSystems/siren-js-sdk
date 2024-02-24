@@ -78,7 +78,7 @@ export function http(
     });
 }
 
-function handleFetchError(
+export function handleFetchError(
   message: string,
   level: ErrorLevel,
   code: string,
