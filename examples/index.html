@@ -120,7 +120,7 @@
     async function markAllAsRead() {
       if (sirenWeb) {
         console.log('markAllNotificationsAsRead')
-        await sirenWeb.markAllNotificationsAsRead();
+        await sirenWeb.markNotificationsAsReadByDate();
       }
     }
 
@@ -132,7 +132,7 @@
 
     async function clearAll() {
       if (sirenWeb) {
-        await sirenWeb.clearAllNotifications();
+        await sirenWeb.clearNotificationsByDate();
       }
     }
 
