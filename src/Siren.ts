@@ -62,10 +62,10 @@ export class Siren {
       this.stopRealTimeUnviewedCountFetch.bind(this);
     this.markNotificationAsReadById =
       this.markNotificationAsReadById.bind(this);
-    this.markAllNotificationsAsRead =
-      this.markAllNotificationsAsRead.bind(this);
+    this.markNotificationsAsReadByDate =
+      this.markNotificationsAsReadByDate.bind(this);
     this.deleteNotificationById = this.deleteNotificationById.bind(this);
-    this.clearAllNotifications = this.clearAllNotifications.bind(this);
+    this.clearNotificationsByDate = this.clearNotificationsByDate.bind(this);
     this.markNotificationsAsViewed = this.markNotificationsAsViewed.bind(this);
   }
   /**
@@ -276,7 +276,9 @@ export class Siren {
    *   - An `ActionResponse` object on success, contains "SUCCESS" as data.
    */
 
-  async markAllNotificationsAsRead(startDate: string): Promise<ActionResponse> {
+  async markNotificationsAsReadByDate(
+    startDate: string
+  ): Promise<ActionResponse> {
     this.authorizeUserAction();
     let response;
 
@@ -318,7 +320,7 @@ export class Siren {
    * @returns {Promise<ActionResponse>}
    *   - An `ActionResponse` object on success, containing details about the operation.
    */
-  async clearAllNotifications(startDate: string): Promise<ActionResponse> {
+  async clearNotificationsByDate(startDate: string): Promise<ActionResponse> {
     this.authorizeUserAction();
     let response;
 
