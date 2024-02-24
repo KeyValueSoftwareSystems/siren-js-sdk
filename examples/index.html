@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>CDN Client</title>
-    <script src="https://app.sirenapp.io/dist/siren-js-sdk.js"></script>
+    <script src="http://localhost:8081/dist/siren-js-sdk.js"></script>
     <link rel="icon" href="https://app.sirenapp.io/assets/mail/siren.svg" type="image/svg" />
   </head>
 
@@ -45,7 +45,7 @@
 
     const recipientToken = '1b961622e24c4a118a4108123d645c28';
     const recipientID = '6018ebd1-683c-4397-a903-5ce9ea94bcd7';
-    const notificationId = 'f6afcc5c-316c-4d8b-bb3f-9c29e6902de3';
+    const notificationId = '4995a98e-95a1-4798-b0b2-5697db164e85';
 
     if (Siren) {
       sirenWeb = new Siren({
@@ -120,7 +120,7 @@
     async function markAllAsRead() {
       if (sirenWeb) {
         console.log('markAllNotificationsAsRead')
-        await sirenWeb.markNotificationsAsReadByDate();
+        await sirenWeb.markNotificationsAsReadByDate('2024-02-24T05:47:32.482+00:00');
       }
     }
 
@@ -132,13 +132,13 @@
 
     async function clearAll() {
       if (sirenWeb) {
-        await sirenWeb.clearNotificationsByDate();
+        await sirenWeb.clearNotificationsByDate('2024-02-24T05:47:32.482+00:00');
       }
     }
 
     async function markAsViewed() {
       if (sirenWeb) {
-        await sirenWeb.markNotificationsAsViewed();
+        await sirenWeb.markNotificationsAsViewed('2024-02-24T05:47:32.482+00:00');
       }
     }
   </script>

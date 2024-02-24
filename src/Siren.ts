@@ -114,7 +114,7 @@ export class Siren {
     this.tokenValidationStatus = VerificationStatus.PENDING;
     const res = await verifyToken(this.token, this.recipientId, this.onError);
 
-    if ("data" in res)
+    if (res)
       this.tokenValidationStatus =
         res && res.data?.status === VerificationStatus.SUCCESS
           ? VerificationStatus.SUCCESS
@@ -166,11 +166,7 @@ export class Siren {
       params
     );
 
-    if (
-      "data" in response &&
-      response?.data?.length &&
-      response?.data?.length > 0
-    )
+    if (response && response?.data?.length && response?.data?.length > 0)
       this.latestNotification = response.data[0];
 
     return response;
@@ -205,11 +201,7 @@ export class Siren {
         }
       );
 
-      if (
-        "data" in response &&
-        response.data?.length &&
-        response.data.length > 0
-      )
+      if (response && response.data?.length && response.data.length > 0)
         lastFetchedCreatedAt = response.data[0].createdAt;
       if (this.actionCallbacks?.onNotificationReceived)
         this.actionCallbacks.onNotificationReceived(response);
