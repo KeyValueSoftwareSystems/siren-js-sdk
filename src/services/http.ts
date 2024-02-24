@@ -44,8 +44,8 @@ export function http(
     ...(data &&
       (method === HttpMethodOptions.POST ||
         method === HttpMethodOptions.PATCH) && {
-      body: JSON.stringify(data),
-    }),
+        body: JSON.stringify(data),
+      }),
   };
 
   const url = `${API_DOMAIN}${path}`;
@@ -78,7 +78,7 @@ export function http(
     });
 }
 
-function handleFetchError(
+export function handleFetchError(
   message: string,
   level: ErrorLevel,
   code: string,

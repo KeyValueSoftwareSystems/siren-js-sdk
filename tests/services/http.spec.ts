@@ -1,14 +1,13 @@
-import { http, handleFetchError, httpGet } from "../../src/services/http";
+const mockFetch = jest.fn();
+
+import { http, handleFetchError } from "../../src/services/http";
 import {
   API_DOMAIN,
   ErrorLevelType,
   SirenErrorTypes,
 } from "../../src/constants/generic";
 
-const mockFetch = jest.fn();
-
 jest.mock("../../src/services/fetch", () => mockFetch);
-
 describe("http", () => {
   describe("http function", () => {
     beforeEach(() => {
