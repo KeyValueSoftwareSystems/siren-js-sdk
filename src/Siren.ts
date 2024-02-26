@@ -62,10 +62,10 @@ export class Siren {
       this.stopRealTimeUnviewedCountFetch.bind(this);
     this.markNotificationAsReadById =
       this.markNotificationAsReadById.bind(this);
-    this.markAllNotificationsAsRead =
-      this.markAllNotificationsAsRead.bind(this);
+    this.markNotificationsAsReadByDate =
+      this.markNotificationsAsReadByDate.bind(this);
     this.deleteNotificationById = this.deleteNotificationById.bind(this);
-    this.clearAllNotifications = this.clearAllNotifications.bind(this);
+    this.clearNotificationsByDate = this.clearNotificationsByDate.bind(this);
     this.markNotificationsAsViewed = this.markNotificationsAsViewed.bind(this);
   }
   /**
@@ -114,7 +114,7 @@ export class Siren {
     this.tokenValidationStatus = VerificationStatus.PENDING;
     const res = await verifyToken(this.token, this.recipientId, this.onError);
 
-    if ("data" in res)
+    if (res)
       this.tokenValidationStatus =
         res && res.data?.status === VerificationStatus.SUCCESS
           ? VerificationStatus.SUCCESS
@@ -166,11 +166,7 @@ export class Siren {
       params
     );
 
-    if (
-      "data" in response &&
-      response?.data?.length &&
-      response?.data?.length > 0
-    )
+    if (response && response?.data?.length && response?.data?.length > 0)
       this.latestNotification = response.data[0];
 
     return response;
@@ -205,11 +201,7 @@ export class Siren {
         }
       );
 
-      if (
-        "data" in response &&
-        response.data?.length &&
-        response.data.length > 0
-      )
+      if (response && response.data?.length && response.data.length > 0)
         lastFetchedCreatedAt = response.data[0].createdAt;
       if (this.actionCallbacks?.onNotificationReceived)
         this.actionCallbacks.onNotificationReceived(response);
@@ -276,7 +268,9 @@ export class Siren {
    *   - An `ActionResponse` object on success, contains "SUCCESS" as data.
    */
 
-  async markAllNotificationsAsRead(startDate: string): Promise<ActionResponse> {
+  async markNotificationsAsReadByDate(
+    startDate: string
+  ): Promise<ActionResponse> {
     this.authorizeUserAction();
     let response;
 
@@ -318,7 +312,7 @@ export class Siren {
    * @returns {Promise<ActionResponse>}
    *   - An `ActionResponse` object on success, containing details about the operation.
    */
-  async clearAllNotifications(startDate: string): Promise<ActionResponse> {
+  async clearNotificationsByDate(startDate: string): Promise<ActionResponse> {
     this.authorizeUserAction();
     let response;
 
