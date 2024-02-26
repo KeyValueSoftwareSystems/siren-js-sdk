@@ -296,7 +296,9 @@ await sirenInstance.clearNotificationsByDate("2011-10-05T14:48:00.000Z");
 ```
 
 ### 12. markNotificationsAsViewed
-Method to mark the notifications as viewed. Once this is called the unviewed count will get reset to 0
+Method to mark the notifications as viewed till the passed date. Once this is called the unviewed count will get reset to 0 <br />
+Accepts an ISO date string as a parameter
+
 ```bash
-await sirenInstance.clearAllNotifications();
+await sirenInstance.markNotificationsAsViewed(""2011-10-05T14:48:00.000Z"");
 ```
