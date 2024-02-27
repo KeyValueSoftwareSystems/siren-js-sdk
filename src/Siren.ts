@@ -215,6 +215,13 @@ export class Siren {
     clearInterval(this.notificationFetchIntervalId);
   }
 
+  /**
+   * Starts a real-time interval for getting unviewed notification.
+   *
+   * This method calls the `onUnViewedCountReceived` callback with the latest data.
+   *
+   * @param {FetchNotificationsType} params - Parameters for filtering notifications.
+   */
   startRealTimeUnviewedCountFetch(): void {
     this.authorizeUserAction();
 
