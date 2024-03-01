@@ -8,16 +8,16 @@ import babel from '@rollup/plugin-babel';
 export default {
   input: 'src/Siren.ts',
   output: [{
-    file: 'dist/siren-js-esm-sdk.js',
+    file: 'dist/esm/siren-js-esm-sdk.js',
     format: 'esm',
     name: 'test_notification',
-    sourcemap: true
+    sourcemap: false
   },
   {
-    file: 'dist/siren-js-umd-sdk.js',
+    file: 'dist/umd/siren-js-umd-sdk.js',
     format: 'umd',
     name: 'test_notification',
-    sourcemap: true
+    sourcemap: false
   }
   ],
   plugins: [
@@ -28,7 +28,7 @@ export default {
     typescript({
       tsconfig: './tsconfig.json',
       declaration: true,
-      sourceMap: true
+      sourceMap: false
     }),
     babel(),
     terser(),

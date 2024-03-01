@@ -4,18 +4,18 @@ import type { SirenErrorType } from "./types";
 import { ErrorMap, SirenErrorTypes } from "./constants/generic";
 
 /**
- * Validates and sanitizes session data, calling an error handler if any issues are found.
+ * Validates and sanitizes session data, calling an error handler if any issues found.
  * @param {string} token - The session token to validate.
  * @param {string} recipientId - The recipient ID associated with the session.
  * @param {(response: SirenErrorType) => void} onError - A callback function to handle validation errors.
  *
  * @returns {object} An object containing either sanitized data or error information.
  *   - data:
- *     - token: (string) The validated session token.
- *     - recipientId: (string) The validated recipient ID.
- *     - onError: (Function) The original `onError` function passed in (optional).
+ *      token: (string) The validated session token.
+ *      recipientId: (string) The validated recipient ID.
+ *      onError: (Function) The original `onError` function passed in.
  *   - error: (string | null) An error message if validation fails, otherwise null.
- *   - code: (number | null) An error code if validation fails, otherwise null.
+ *   - code: (string | null) An error code if validation fails, otherwise null.
  */
 export function sanitizeSession(
   token: string,
@@ -76,9 +76,9 @@ export function sanitizeSession(
 /**
  * Creates a SirenError object and calls an error handling callback.
  *
- * @param {keyof typeof SirenErrorTypes} type - The type of SirenError to create.
+ * @param {keyof typeof SirenErrorTypes} type - The type of SirenError to create. Value can be 'ERROR' | 'CONFIG_ERROR' |'NETWORK_ERROR' .
  * @param {string} message - The error message to include in the SirenError object.
- * @param {number} code - The error code to associate with the SirenError object.
+ * @param {number} code - The error code to include in the SirenError object.
  */
 export const emitSirenError = (
   type: keyof typeof SirenErrorTypes,
@@ -93,7 +93,7 @@ export const emitSirenError = (
 /**
  * Parses a date string and returns a new date after adding 1 millisecond
  * @param {string} date - The date string to parse.
- * @returns {string} An ISO date string representing the time one millisecond after the parsed date.
+ * @returns {string} An ISO date string representing the time one millisecond after the passed date.
  */
 export const getStartDate = (date: string): string => {
   const currentDateTime = new Date(date);

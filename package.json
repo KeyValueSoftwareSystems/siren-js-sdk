@@ -2,9 +2,9 @@
   "name": "test_notification",
   "version": "1.0.3",
   "description": "Middleware to interact with REST APIs to manage and display in-app notifications",
-  "main": "dist/siren-js-umd-sdk.js",
-  "module": "dist/siren-js-esm-sdk.js",
-  "types": "dist/Siren.d.ts",
+  "main": "dist/umd/siren-js-umd-sdk.js",
+  "module": "dist/esm/siren-js-esm-sdk.js",
+  "types": "dist/esm/Siren.d.ts",
   "type": "module",
   "scripts": {
     "build": "rm -rf dist && rollup -c",

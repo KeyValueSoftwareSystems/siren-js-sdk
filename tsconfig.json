@@ -1,7 +1,7 @@
 {
     "compilerOptions": {
       "noImplicitAny": true,
-      "sourceMap": true,
+      "sourceMap": false,
       "declaration": true,
       "allowSyntheticDefaultImports": true,
       "strictNullChecks": true,
