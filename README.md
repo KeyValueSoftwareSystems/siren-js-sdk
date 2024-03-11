@@ -287,12 +287,12 @@ Method to delete a notification. Accepts the notification id as an argument
 await sirenInstance.deleteNotificationById("your-notification-id");
 ```
 
-### 11. clearNotificationsByDate
+### 11. deleteNotificationsByDate
 Method to delete the notifications till the passed date.<br />
 Accepts an ISO date string as a parameter
 
 ```bash
-await sirenInstance.clearNotificationsByDate("2011-10-05T14:48:00.000Z");
+await sirenInstance.deleteNotificationsByDate("2011-10-05T14:48:00.000Z");
 ```
 
 ### 12. markNotificationsAsViewed

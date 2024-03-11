@@ -65,7 +65,7 @@ export class Siren {
     this.markNotificationsAsReadByDate =
       this.markNotificationsAsReadByDate.bind(this);
     this.deleteNotificationById = this.deleteNotificationById.bind(this);
-    this.clearNotificationsByDate = this.clearNotificationsByDate.bind(this);
+    this.deleteNotificationsByDate = this.deleteNotificationsByDate.bind(this);
     this.markNotificationsAsViewed = this.markNotificationsAsViewed.bind(this);
   }
   /**
@@ -319,7 +319,7 @@ export class Siren {
    * @returns {Promise<ActionResponse>}
    *   - An `ActionResponse` object on success, containing details about the operation.
    */
-  async clearNotificationsByDate(startDate: string): Promise<ActionResponse> {
+  async deleteNotificationsByDate(startDate: string): Promise<ActionResponse> {
     this.authorizeUserAction();
     let response;
 
