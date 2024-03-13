@@ -448,7 +448,7 @@ describe("Siren Class", () => {
     });
   });
 
-  describe("clearNotificationsByDate", () => {
+  describe("deleteNotificationsByDate", () => {
     const Response = { status: "SUCCESS" };
     let mockApi: jest.SpyInstance;
     const sirenInstance: Siren = new Siren(constructorProps);
@@ -463,7 +463,7 @@ describe("Siren Class", () => {
         .mockImplementation(() =>
           Promise.resolve({ data: Response, error: null })
         );
-      const res = await sirenInstance.clearNotificationsByDate(
+      const res = await sirenInstance.deleteNotificationsByDate(
         "2024-02-24T05:47:38.519+00:00"
       );
 
@@ -490,7 +490,7 @@ describe("Siren Class", () => {
             error: ApiError,
           })
         );
-      const res = await sirenInstance.clearNotificationsByDate(
+      const res = await sirenInstance.deleteNotificationsByDate(
         "2024-02-24T05:47:38.519+00:00"
       );
 
@@ -508,7 +508,7 @@ describe("Siren Class", () => {
       });
     });
     it("should call throw error with invalid date", async () => {
-      const res = await sirenInstance.clearNotificationsByDate(null as any);
+      const res = await sirenInstance.deleteNotificationsByDate(null as any);
 
       expect(res).toEqual({
         data: null,

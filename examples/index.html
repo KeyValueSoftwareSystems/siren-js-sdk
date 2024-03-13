@@ -46,9 +46,9 @@
     var sirenWeb;
     var element = document.querySelector('#poll-info');
 
-    const recipientToken = '1b961622e24c4a118a4108123d645c28';
-    const recipientID = '6018ebd1-683c-4397-a903-5ce9ea94bcd7';
-    const notificationId = '4995a98e-95a1-4798-b0b2-5697db164e85';
+    const recipientToken = 'YOUR_RECIPIENT_TOKEN';
+    const recipientID = 'YOUR_RECIPIENT_ID';
+    const notificationId = 'NOTIFICATION_ID';
 
     if (Siren) {
       sirenWeb = new Siren({
@@ -131,7 +131,7 @@
 
     async function markAllAsRead() {
       if (sirenWeb) {
-       const res= await sirenWeb.markAllNotificationsAsRead(new Date().toISOString());
+       const res= await sirenWeb.markNotificationsAsReadByDate(new Date().toISOString());
        document.getElementById("output").innerHTML = 'Mark All as Read ' + JSON.stringify(res, null, 2);
        console.log('markAllNotificationsAsRead', res);
       }
@@ -147,7 +147,7 @@
 
     async function clearAll() {
       if (sirenWeb) {
-       const res = await sirenWeb.clearAllNotifications(new Date().toISOString());
+       const res = await sirenWeb.deleteNotificationsByDate(new Date().toISOString());
        document.getElementById("output").innerHTML = 'Delete All Notification ' + JSON.stringify(res, null, 2);
        console.log('clearAllNotifications', res);
       }

@@ -1,6 +1,6 @@
 {
   "name": "test_notification",
-  "version": "1.0.6",
+  "version": "1.0.9",
   "description": "JavaScript middleware designed to streamline interaction for managing and displaying in-app notifications seamlessly",
   "main": "dist/umd/siren-js-umd-sdk.js",
   "module": "dist/esm/siren-js-esm-sdk.js",
@@ -38,7 +38,6 @@
     "@rollup/plugin-node-resolve": "^15.2.3",
     "@rollup/plugin-terser": "^0.4.4",
     "@rollup/plugin-typescript": "^11.1.6",
-    "@types/axios": "^0.14.0",
     "@types/jest": "^29.5.12",
     "@typescript-eslint/eslint-plugin": "^7.0.2",
     "@typescript-eslint/parser": "^7.0.2",
@@ -53,7 +52,6 @@
     "ts-node": "^10.9.2"
   },
   "dependencies": {
-    "axios": "^1.6.7",
     "promise-polyfill": "^8.3.0",
     "tslib": "^2.6.2",
     "whatwg-fetch": "^3.6.20"
@@ -61,6 +59,7 @@
   "files": [
     "./dist",
     "license",
-    "readme"
+    "readme",
+    "changelog"
   ]
 }

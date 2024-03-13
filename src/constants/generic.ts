@@ -1,5 +1,5 @@
 // Todo: Update API_DOMAIN before publishing the package.
-export const API_DOMAIN = "https://api.dev.sirenapp.io/";
+export const API_DOMAIN = "https://api.stg.sirenapp.io/";
 
 export enum HttpMethodOptions {
   GET = "GET",

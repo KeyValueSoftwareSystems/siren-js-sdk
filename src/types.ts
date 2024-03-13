@@ -113,6 +113,10 @@ export type FetchNotificationsType = {
    * Excluding the flag will retrieve both read and unread notifications
    */
   isRead?: boolean;
+  /**
+   * Option for sorting notifications
+   */
+  sort?: "createdAt" | "updatedAt";
 };
 
 /**
