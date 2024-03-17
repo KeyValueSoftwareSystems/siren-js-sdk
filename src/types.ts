@@ -6,6 +6,14 @@ import "promise-polyfill/src/polyfill";
 export interface NotificationsApiResponse {
   data?: NotificationDataType[] | null;
   error?: SirenErrorType | null;
+  meta?: {
+    currentPage: string;
+    first:string;
+    last: string;
+    pageSize: string;
+    totalElements: string;
+    totalPages: string
+  } | null
 }
 
 /**
