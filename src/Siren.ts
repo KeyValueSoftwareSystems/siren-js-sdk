@@ -14,6 +14,7 @@ import {
   ErrorMap,
   SirenErrorTypes,
   DATA_FETCH_INTERVAL,
+  ErrorLevelType,
 } from "./constants/generic";
 import { getStartDate, sanitizeSession, emitSirenError } from "./utils";
 
@@ -130,8 +131,11 @@ export class Siren {
    *   - An object containing the `unviewedCount` on success.
    *
    */
-  async fetchUnviewedNotificationsCount(): Promise<UnviewedCountReturnResponse> {
-    this.authorizeUserAction();
+  async fetchUnviewedNotificationsCount(): Promise<UnviewedCountReturnResponse | null> {
+    const hasPermission = this.authorizeUserAction();
+
+    if (!hasPermission) return this.getErrorForUnauthorizedAction();
+
     const response = await fetchUnviewedNotificationsCount(
       this.token,
       this.recipientId
@@ -158,8 +162,10 @@ export class Siren {
 
   async fetchAllNotifications(
     params: FetchNotificationsType
-  ): Promise<NotificationsApiResponse> {
-    this.authorizeUserAction();
+  ): Promise<NotificationsApiResponse | null> {
+    const hasPermission = this.authorizeUserAction();
+
+    if (!hasPermission) return this.getErrorForUnauthorizedAction();
     const response = await fetchAllNotifications(
       this.token,
       this.recipientId,
@@ -256,8 +262,10 @@ export class Siren {
 
   async markNotificationAsReadById(
     id: string
-  ): Promise<NotificationDataResponse> {
-    this.authorizeUserAction();
+  ): Promise<NotificationDataResponse | null> {
+    const hasPermission = this.authorizeUserAction();
+
+    if (!hasPermission) return this.getErrorForUnauthorizedAction();
     let response;
 
     if (id) response = await markAsReadById(this.token, this.recipientId, id);
@@ -277,8 +285,10 @@ export class Siren {
 
   async markNotificationsAsReadByDate(
     startDate: string
-  ): Promise<ActionResponse> {
-    this.authorizeUserAction();
+  ): Promise<ActionResponse | null> {
+    const hasPermission = this.authorizeUserAction();
+
+    if (!hasPermission) return this.getErrorForUnauthorizedAction();
     let response;
 
     if (startDate)
@@ -300,8 +310,10 @@ export class Siren {
    *   - An `ActionResponse` object on success, containing details about the operation.
    */
 
-  async deleteNotificationById(id: string): Promise<ActionResponse> {
-    this.authorizeUserAction();
+  async deleteNotificationById(id: string): Promise<ActionResponse | null> {
+    const hasPermission = this.authorizeUserAction();
+
+    if (!hasPermission) return this.getErrorForUnauthorizedAction();
     let response;
 
     if (id)
@@ -319,8 +331,12 @@ export class Siren {
    * @returns {Promise<ActionResponse>}
    *   - An `ActionResponse` object on success, containing details about the operation.
    */
-  async deleteNotificationsByDate(startDate: string): Promise<ActionResponse> {
-    this.authorizeUserAction();
+  async deleteNotificationsByDate(
+    startDate: string
+  ): Promise<ActionResponse | null> {
+    const hasPermission = this.authorizeUserAction();
+
+    if (!hasPermission) return this.getErrorForUnauthorizedAction();
     let response;
 
     if (startDate)
@@ -343,8 +359,10 @@ export class Siren {
    */
   async markNotificationsAsViewed(
     startDate: string
-  ): Promise<MarkAsViewedResponse> {
-    this.authorizeUserAction();
+  ): Promise<MarkAsViewedResponse | null> {
+    const hasPermission = this.authorizeUserAction();
+
+    if (!hasPermission) return this.getErrorForUnauthorizedAction();
     let response;
 
     if (startDate)
@@ -366,7 +384,7 @@ export class Siren {
     return { data: null, error };
   }
 
-  private authorizeUserAction() {
+  private authorizeUserAction(): boolean {
     if (this?.tokenValidationStatus === VerificationStatus.FAILED) {
       const errorObj = new SirenError(
         SirenErrorTypes.ERROR,
@@ -375,10 +393,34 @@ export class Siren {
       );
 
       if (this.onError) this.onError(errorObj.getError());
-      throw errorObj.getError();
+
+      return false;
     }
+    if (this?.tokenValidationStatus === VerificationStatus.PENDING)
+      return false;
 
     return true;
+  }
+
+  private getErrorForUnauthorizedAction() {
+    if (this?.tokenValidationStatus === VerificationStatus.PENDING)
+      return {
+        data: null,
+        error: {
+          Type: ErrorLevelType.ERROR,
+          Message: ErrorMap.TOKEN_VERIFICATION_PENDING.message,
+          Code: ErrorMap.TOKEN_VERIFICATION_PENDING.code,
+        },
+      };
+
+    return {
+      data: null,
+      error: {
+        Type: ErrorLevelType.ERROR,
+        Message: ErrorMap.TOKEN_VERIFICATION_FAILED.message,
+        Code: ErrorMap.TOKEN_VERIFICATION_FAILED.code,
+      },
+    };
   }
 }
 
