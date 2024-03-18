@@ -375,7 +375,7 @@ export class Siren {
       );
 
       if (this.onError) this.onError(errorObj.getError());
-      throw errorObj;
+      throw errorObj.getError();
     }
 
     return true;

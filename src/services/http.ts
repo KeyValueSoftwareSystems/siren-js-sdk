@@ -54,7 +54,7 @@ export function http(
     .then(async (response) => {
       const data = await response.json();
 
-      if (response.ok) return { data: data.data, error: null };
+      if (response.ok) return { data: data.data, error: null, meta: data.meta ?? null };
 
       const error = handleFetchError(
         data?.error?.message ||
