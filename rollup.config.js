@@ -4,7 +4,11 @@ import typescript from '@rollup/plugin-typescript';
 import json from '@rollup/plugin-json';
 import terser from '@rollup/plugin-terser';
 import babel from '@rollup/plugin-babel';
+import dotenv from "dotenv";
+import replace from 'rollup-plugin-replace'
 
+
+dotenv.config()
 export default {
   input: 'src/Siren.ts',
   output: [{
@@ -21,17 +25,16 @@ export default {
   }
   ],
   plugins: [
-    typescript(),
     resolve(),
     commonjs(),
     json(),
     typescript({
       tsconfig: './tsconfig.json',
-      declaration: true,
-      sourceMap: false
     }),
     babel(),
     terser(),
-   
+    replace({
+      'process.env.API_DOMAIN': JSON.stringify(process?.env.API_DOMAIN)
+    })
   ]
 };
