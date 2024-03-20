@@ -4,7 +4,7 @@ The JavaScript JS SDK empowers you to streamline backend interaction and efficie
 
 ## Installation
 
-The easiest way to use js sdk is to install it from npm 
+You can install the js sdk from npm 
 
 ```bash
 npm install @siren/js-sdk
@@ -16,7 +16,7 @@ yarn add @siren/js-sdk
 
 ## Usage
 
-You can access the exposed methods by creating an instance of siren
+Initialize the SDK by creating a class instance as follows
 
 ```bash
 import Siren from "@siren/js-sdk"
@@ -27,14 +27,20 @@ const sirenInstance = new Siren({
         onError: (error) => {
             # error callback function
         });
+        actionCallbacks:{
+             onNotificationReceived?: (response: NotificationsApiResponse) => {
+                 # callback function on getting notifications
+             };
+            onUnViewedCountReceived?: (response: UnviewedCountApiResponse) => {
+                 # callback function on getting unviewed count
+             };
+        }
 ```
-All the exposed functions can be accessed using sirenInstance object.
+All the exposed methods can be accessed using sirenInstance object.
 For example,to fetch all notifications,
 ```bash
-const response = await sirenInstance.fetchAllNotifications({ page: 0, size: 10, isRead: false })
+const response = await sirenInstance.fetchAllNotifications({ page: 0, size: 10 })
 ```
-
-## constructor
 
 Siren constructor accepts the following arguments
 
@@ -75,50 +81,28 @@ Siren constructor accepts the following arguments
     </tbody>
 </table>
 
-```bash
-    const sirenInstance = new Siren({
-        token: "your-user-token",
-        recipientId: "your-recipient-id",
-        onError: (error) => {
-            # error callback function
-        });
-        actionCallbacks:{
-          onNotificationReceived: (response) => {
-            # handle the notification list
-          },
-          onUnViewedCountReceived:(response) => {
-            # handle the unviewed count response   
-          },
-        },
-```
-To generate the token and recipientId, follow the below steps
-1. Create a new in_app provider account or use an existing one. From the in_app provider account use the `providerIntegrationId`.
-2. Create a new API_KEY or use an existing one.
-3. Utilize the `providerIntegrationId` and `API_KEY` to make a POST request to the /api/v1/in-app/recipients API. This will generate the user_token and recipient_id.
-4. Include the API_KEY as the bearer token in the authorization header of the request.
-
-Api Body
-```bash
-{ "referenceId": "user-unique-id", "providerIntegrationId": "provider-integration-id-from-siren" }
-```
 
 ## Siren Methods
 
 ### 1. verifyToken
-Method to verify validity of the passed tokens. Access to the remaining exposed functions is only granted after invoking this function. Upon successful verification, it returns a 'SUCCESS' string as data.
+This method verifies the validity of the given tokens (recipientId and userToken).This method is called automatically while creating the instance . Once the verification is successful, the remaining exposed methods can be accessed.
 ```bash
 await sirenInstance.verifyToken();
 ```
 
 ### 2. fetchUnviewedNotificationsCount
-The method to retrieve the count of unviewed notifications
+This method retrieves the count of unviewed notifications.
 ```bash
 const { unviewedCount } = await sirenInstance.fetchUnviewedNotificationsCount()
 ```
 
 
 ### 3. fetchAllNotifications
-Method to fetch the paginated list of notifications 
+This method retrieves list of notifications in a paginated manner.
+```bash
+const notifications = await sirenInstance.fetchAllNotifications({ page: 0, size: 15, start: '', end: '', isRead: false });
+```
+
 <table>
     <thead>
         <tr>
@@ -132,21 +116,21 @@ Method to fetch the paginated list of notifications
     <tbody>
         <tr>
             <td>page</td>
-            <td>Represents current page</td>
+            <td>Current page</td>
             <td>number</td>
             <td>false</td>
             <td>0</td>
         </tr>
         <tr>
             <td>size</td>
-            <td>Number of items to be fetched in a single call</td>
+            <td>Number of items fetched </td>
             <td>number</td>
             <td>false</td>
             <td>10</td>
         </tr>
         <tr>
             <td>start</td>
-            <td>Accepts a date string and serves as a filter to fetch notifications created after the specified date. If no value is provided, it defaults to retrieving the first 10 notifications<br />
+            <td>Accepts an ISO date string to filter notifications created after the specified date. By default, only the first 20 notifications will be fetched <br />
             eg: 2024-02-19T06:37:33.792+00:00</td>
             <td>string</td>
             <td>false</td>
@@ -154,7 +138,7 @@ Method to fetch the paginated list of notifications
         </tr>
          <tr>
             <td>end</td>
-            <td>Accepts a date string and serves as a filter to fetch notifications created before the specified date. If no value is provided, it defaults to retrieving the first 10 notifications<br />
+            <td>Accepts an ISO date string to filter notifications created before the specified date. By default, only the first 20 notifications will be fetched <br />
             eg: 2024-02-19T06:37:33.792+00:00</td>
             <td>string</td>
             <td>false</td>
@@ -162,18 +146,15 @@ Method to fetch the paginated list of notifications
         </tr>
         <tr>
             <td>isRead</td>
-            <td>This filter is used to fetch only read or unread notifications. If not specified, it retrieves both read and unread notifications</td>
-            <td>number</td>
+            <td>Filter to fetch read or unread notifications. If not specified, it retrieves both read and unread notifications</td>
+            <td>boolean</td>
             <td>false</td>
             <td>null</td>
         </tr>
     </tbody>
 </table>
 
-```bash
-const notifications = await sirenInstance.fetchAllNotifications({ page: 0, size: 15, start: '', end: '', isRead: false});
-```
-type of return value is given below
+#### Response
 ```bash
  interface Notifications = {
     id: string;
@@ -195,7 +176,12 @@ type of return value is given below
 }[]
 ```
 ### 4. startRealTimeNotificationFetch
-Method to initiate the real-time fetching of notifications
+This method initiates the real-time fetching of notifications
+```bash
+await sirenInstance.startRealTimeNotificationFetch({ page: 0, size: 15, start: '', end: '', isRead: false });
+```
+The notifications received can be subscribed using the `onNotificationReceived` actionCallback.
+
 <table>
     <thead>
         <tr>
@@ -223,21 +209,21 @@ Method to initiate the real-time fetching of notifications
         </tr>
         <tr>
             <td>start</td>
-            <td>Accepts a date string and serves as a filter to fetch notifications created before the specified date. If no value is provided, it defaults to retrieving the first 10 notifications</td>
+            <td>Accepts an ISO date string to filter notifications created after the specified date. By default, only the first 20 notifications will be fetched </td>
             <td>string</td>
             <td>false</td>
             <td>null</td>
         </tr>
          <tr>
             <td>end</td>
-            <td>Accepts a date string and serves as a filter to fetch notifications created before the specified date. If no value is provided, it defaults to retrieving the first 10 notifications</td>
+            <td>Accepts an ISO date string to filter notifications created before the specified date. By default, only the first 20 notifications will be fetched</td>
             <td>string</td>
             <td>false</td>
             <td>null</td>
         </tr>
         <tr>
             <td>isRead</td>
-            <td>This filter is used to fetch only read or unread notifications. If not specified, it retrieves both read and unread notifications</td>
+            <td>Filter to fetch read or unread notifications. If not specified, it retrieves both read and unread notifications</td>
             <td>number</td>
             <td>false</td>
             <td>null</td>
@@ -245,60 +231,55 @@ Method to initiate the real-time fetching of notifications
     </tbody>
 </table>
 
-```bash
-const notifications = await sirenInstance.startRealTimeNotificationFetch({ page: 0, size: 15, start: '', end: '', isRead: false});
-```
-These new notifications can be subscribed using the `onNotificationReceived` actionCallback.
-
 ### 5. startRealTimeUnviewedCountFetch
-Method to initiate real-time tracking of unviewed notification count. It returns the count value after the last markNotificationsAsViewed function call. The count can be subscribed using the onUnViewedCountReceived actionCallback.
+This method initiates the real-time fetching of unviewed notification count.The count can be subscribed using the onUnViewedCountReceived actionCallback. It returns the count after the last markNotificationsAsViewed function call.
 ```bash
  await sirenInstance.startRealTimeUnviewedCountFetch();
 ```
 
 ### 6. stopRealTimeNotificationFetch
-Method to stop the realtime notification fetch
+This method stops the fetching of realtime notifications
 ```bash
 await sirenInstance.stopRealTimeNotificationFetch();
 ```
 
 ### 7. stopRealTimeUnviewedCountFetch
-Method to stop the realtime unviewed count fetch
+This method stops the fetching of realtime unviewed count
 ```bash
 await sirenInstance.stopRealTimeUnviewedCountFetch();
 ```
 
 ### 8. markAsReadById
-Method to mark a notification as read. Accepts the notification id as an argument
+This method marks the notification as read. It accepts a notification id as an argument.
 ```bash
 await sirenInstance.markAsReadById("your-notification-id");
 ```
 
 ### 9. markNotificationsAsReadByDate
-Method to mark the notifications as read till the passed date.<br />
-Accepts an ISO date string as a parameter
+This method marks the notifications as read till the given date.<br />
+It accepts an ISO date string as an argument.
 ```bash
 await sirenInstance.markNotificationsAsReadByDate("2011-10-05T14:48:00.000Z");
 ```
 
 ### 10. deleteNotificationById
-Method to delete a notification. Accepts the notification id as an argument
+This method deletes a notification. It accepts a notification id as an argument.
 ```bash
 await sirenInstance.deleteNotificationById("your-notification-id");
 ```
 
 ### 11. deleteNotificationsByDate
-Method to delete the notifications till the passed date.<br />
-Accepts an ISO date string as a parameter
+This method deletes the notifications till the given date.<br />
+It accepts an ISO date string as an argument
 
 ```bash
 await sirenInstance.deleteNotificationsByDate("2011-10-05T14:48:00.000Z");
 ```
 
 ### 12. markNotificationsAsViewed
-Method to mark the notifications as viewed till the passed date. Once this is called the unviewed count will get reset to 0 <br />
-Accepts an ISO date string as a parameter
+This method marks the notifications as viewed till the given date. This sets the unviewed count as 0 <br />
+It accepts an ISO date string as an argument
 
 ```bash
-await sirenInstance.markNotificationsAsViewed(""2011-10-05T14:48:00.000Z"");
+await sirenInstance.markNotificationsAsViewed("2011-10-05T14:48:00.000Z");
 ```
