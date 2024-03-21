@@ -49,6 +49,10 @@ export const ErrorMap = {
     code: "API_ERROR",
     message: "Api error",
   },
+  TOKEN_VERIFICATION_PENDING: {
+    code: "TOKEN_VERIFICATION_PENDING",
+    message: "Token verification is pending",
+  },
 };
 
 export enum SirenErrorTypes {

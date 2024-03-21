@@ -19,6 +19,12 @@ describe("Siren Class", () => {
     Code: "MISSING_REQUIRED_PARAMETER",
   };
 
+  beforeAll(()=>{
+    const myPrivateFunc = jest.spyOn(Siren.prototype as any, 'authorizeUserAction');
+
+    myPrivateFunc.mockImplementation(() => true);
+  })
+
   describe("verifyToken", () => {
     let mockApi: jest.SpyInstance;
 
@@ -94,6 +100,7 @@ describe("Siren Class", () => {
         .mockImplementation(() =>
           Promise.resolve({ data: ApiResponse, error: null })
         );
+
       const res = await sirenInstance.fetchUnviewedNotificationsCount();
 
       expect(mockApi).toHaveBeenCalledTimes(1);
