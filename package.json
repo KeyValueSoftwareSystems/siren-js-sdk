@@ -1,6 +1,6 @@
 {
   "name": "test_notification",
-  "version": "1.0.21",
+  "version": "1.0.25",
   "description": "JavaScript middleware designed to streamline interaction for managing and displaying in-app notifications seamlessly",
   "main": "dist/umd/siren-js-umd-sdk.js",
   "module": "dist/esm/siren-js-esm-sdk.js",

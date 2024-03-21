@@ -1,4 +1,5 @@
 import "promise-polyfill/src/polyfill";
+import type { VerificationStatus } from "./constants/generic";
 
 /**
  * An interface representing the response structure of the Notifications API.
@@ -143,6 +144,7 @@ export type InitConfigType = {
 export type ActionCallbackType = {
   onNotificationReceived?: (response: NotificationsApiResponse) => void;
   onUnViewedCountReceived?: (response: UnviewedCountApiResponse) => void;
+  onStatusChange?: (status: VerificationStatus) => void
 };
 
 /**
