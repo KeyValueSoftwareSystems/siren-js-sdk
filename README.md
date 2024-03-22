@@ -28,12 +28,15 @@ const sirenInstance = new Siren({
             # error callback function
         });
         actionCallbacks:{
-             onNotificationReceived?: (response: NotificationsApiResponse) => {
+            onNotificationReceived?: (response: NotificationsApiResponse) => {
                  # callback function on getting notifications
-             };
+            };
             onUnViewedCountReceived?: (response: UnviewedCountApiResponse) => {
                  # callback function on getting unviewed count
-             };
+            };
+            onStatusChange?: (status: 'SUCCESS' | 'FAILED' | 'PENDING') =>{
+                  # callback function triggered when token verification status changes
+            }
         }
 ```
 All the exposed methods can be accessed using sirenInstance object.

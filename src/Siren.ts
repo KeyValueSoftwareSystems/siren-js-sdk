@@ -120,7 +120,9 @@ export class Siren {
         res && res.data?.status === VerificationStatus.SUCCESS
           ? VerificationStatus.SUCCESS
           : VerificationStatus.FAILED; // api returns null in failed scenarios
-
+    if(this.actionCallbacks?.onStatusChange) 
+      this.actionCallbacks.onStatusChange(this.tokenValidationStatus);
+    
     return res;
   }
 
