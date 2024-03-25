@@ -1,6 +1,6 @@
 # Siren JS SDK
 
-The JavaScript JS SDK empowers you to streamline backend interaction and efficiently manage in-app notification inboxes within your JavaScript applications. It seamlessly wraps REST API calls into user-friendly functions, minimizing complexity and accelerating your development process.
+The Siren JS SDK for In-App Notifications enhances Siren's capabilities by providing users with advanced notification management functionalities within their javascript applications. This feature ensures a seamless integration process, robust error handling, and compatibility with Siren's existing ecosystem
 
 ## Installation
 
@@ -12,6 +12,10 @@ npm install @siren/js-sdk
 or from yarn
 ```bash
 yarn add @siren/js-sdk
+```
+or from cdn
+```bash
+<script src="https://siren-js.sirenapp.io/siren-js-umd-sdk.js"></script>
 ```
 
 ## Usage
