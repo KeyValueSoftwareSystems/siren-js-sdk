@@ -1,4 +1,4 @@
-name: Hosting for Web-SDK
+name: Hosting for js-sdk
 
 on:
   workflow_dispatch:
@@ -19,7 +19,7 @@ on:
       - stg
 
 env:
-  SERVICE_NAME: web-sdk
+  SERVICE_NAME: siren-js
   AWS_REGION: "ap-south-1"
 
 jobs:
