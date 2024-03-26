@@ -1,0 +1,188 @@
+name: Hosting for js-sdk
+
+on:
+  workflow_dispatch:
+    inputs:
+      Environment:
+        required: true
+        type: choice
+        description: Choose env
+        options:
+          - dev
+          - stg
+          - prd
+  push:
+    paths-ignore:
+      - "**.md"
+    branches:
+      - dev
+      - stg
+
+env:
+  SERVICE_NAME: siren-js
+  AWS_REGION: "ap-south-1"
+
+jobs:
+  prepare-env:
+    name: Prepare Env
+    runs-on: "ubuntu-latest"
+    timeout-minutes: 2
+    outputs:
+      AWS_ROLE: ${{ steps.vars.outputs.AWS_ROLE }}
+      ENV: ${{ steps.vars.outputs.ENV }}
+      PROJECT_PREFIX: ${{ steps.vars.outputs.PROJECT_PREFIX }}
+      DISTRIBUTION_ID: ${{ steps.vars.outputs.DISTRIBUTION_ID }}
+      ENVIRONMENT_BUCKET: ${{ steps.set_env.outputs.ENVIRONMENT_BUCKET }}
+      STATIC_HOSTING_BUCKET: ${{ steps.set_env.outputs.STATIC_HOSTING_BUCKET }}
+      SLACK_WEBHOOK_URL: ${{ steps.vars.outputs.SLACK_WEBHOOK_URL }}
+
+    steps:
+      - id: vars
+        run: |
+          BRANCH="${GITHUB_REF#refs/heads/}"
+          ENV=${{ github.event.inputs.environment }}
+          echo $BRANCH
+
+          if [ -z "$ENV" ]
+          then
+            case $BRANCH in
+              "dev")
+                ENV="dev"
+                ;;
+              "stg")
+                ENV="stg"
+                ;;
+              "main")
+                ENV="prd"
+                ;;
+              *)
+                echo "ENV not configured" && exit 1
+                ;;
+            esac
+          fi
+          if [[ $ENV == 'prd' && $BRANCH == 'main' ]]
+          then
+            echo "AWS_ROLE=PRD_AWS_ROLE" >> $GITHUB_OUTPUT
+            echo "DISTRIBUTION_ID=PRD_DISTRIBUTION_ID" >> $GITHUB_OUTPUT
+            echo "PROJECT_PREFIX=sirn-prd-mb" >> $GITHUB_OUTPUT
+            echo "SLACK_WEBHOOK_URL=PRD_SLACK_WEBHOOK_URL" >> $GITHUB_OUTPUT
+          elif [ $ENV == 'stg' ]
+          then
+            echo "AWS_ROLE=STG_AWS_ROLE" >> $GITHUB_OUTPUT
+            echo "DISTRIBUTION_ID=STG_DISTRIBUTION_ID" >> $GITHUB_OUTPUT
+            echo "PROJECT_PREFIX=sirn-stg-mb" >> $GITHUB_OUTPUT
+            echo "SLACK_WEBHOOK_URL=DEV_SLACK_WEBHOOK_URL" >> $GITHUB_OUTPUT
+          elif [ $ENV == 'dev' ]
+          then
+            echo "AWS_ROLE=DEV_AWS_ROLE" >> $GITHUB_OUTPUT
+            echo "DISTRIBUTION_ID=DEV_DISTRIBUTION_ID" >> $GITHUB_OUTPUT
+            echo "PROJECT_PREFIX=sirn-dev-mb" >> $GITHUB_OUTPUT
+            echo "SLACK_WEBHOOK_URL=DEV_SLACK_WEBHOOK_URL" >> $GITHUB_OUTPUT
+          else
+            echo "Branch not configured!"
+            exit 1
+          fi
+          echo "ENV=$ENV"  >> $GITHUB_OUTPUT
+          echo ":rocket: Environment - $ENV " >> $GITHUB_STEP_SUMMARY
+      - name: set variables
+        id: set_env
+        run: |
+          PROJECT_PREFIX=${{ steps.vars.outputs.PROJECT_PREFIX }}
+          echo "PROJECT_PREFIX=$PROJECT_PREFIX"  >> $GITHUB_OUTPUT
+          echo "ENVIRONMENT_BUCKET=$PROJECT_PREFIX-s3-environment"  >> $GITHUB_OUTPUT
+          echo "AWS_REGION=ap-southeast-1"  >> $GITHUB_OUTPUT
+          echo "STATIC_HOSTING_BUCKET=$PROJECT_PREFIX-$SERVICE_NAME-website"  >> $GITHUB_OUTPUT
+          echo ":seedling: Branch:${GITHUB_REF#refs/heads/}" >> $GITHUB_STEP_SUMMARY
+
+  static-host:
+    name: Static Hosting
+    runs-on: "ubuntu-latest"
+    timeout-minutes: 20
+    permissions:
+      id-token: write
+      pull-requests: write
+      contents: read
+    needs: prepare-env
+    env:
+      AWS_ROLE: ${{ needs.prepare-env.outputs.AWS_ROLE }}
+      ENV: ${{ needs.prepare-env.outputs.ENV }}
+      PROJECT_PREFIX: ${{needs.prepare-env.outputs.PROJECT_PREFIX}}
+      ENVIRONMENT_BUCKET: ${{needs.prepare-env.outputs.ENVIRONMENT_BUCKET}}
+      STATIC_HOSTING_BUCKET: ${{needs.prepare-env.outputs.STATIC_HOSTING_BUCKET}}
+      DISTRIBUTION_ID: ${{needs.prepare-env.outputs.DISTRIBUTION_ID}}
+
+    steps:
+      - name: "Checkout repository"
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets[env.AWS_ROLE] }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      # - name: Sync S3 environment
+      #   id: sync-env
+      #   run: |
+      #     aws s3 cp s3://${ENVIRONMENT_BUCKET}/${SERVICE_NAME}/${ENV}.env ./.env
+
+      - uses: actions/setup-node@v3
+        with:
+          node-version: 18
+
+      - name: Run Npm Command
+        run: |
+          npm install
+          npm run build
+
+      - name: Sync S3 files
+        id: sync-js
+        run: |
+          ls
+          aws s3 cp ./dist/umd/ s3://${STATIC_HOSTING_BUCKET}/ --recursive
+
+      - name: Invalidate CloudFront
+        uses: chetan/invalidate-cloudfront-action@v2.4
+        env:
+          DISTRIBUTION: ${{ secrets[env.DISTRIBUTION_ID] }}
+          PATHS: "/*"
+          AWS_REGION: ${{ env.AWS_REGION }}
+
+
+
+### slack alert
+
+  slack-notification:
+      name: Slack Notification
+      if: always()
+      runs-on: 'ubuntu-latest'
+      needs:
+        - prepare-env
+        - static-host
+      env:
+       SLACK_WEBHOOK_URL: ${{needs.prepare-env.outputs.SLACK_WEBHOOK_URL}}
+      steps:
+      - uses: technote-space/workflow-conclusion-action@v3
+      - name: Update slack message body 
+        id: body
+        run: |
+          if [ '${{ env.WORKFLOW_CONCLUSION }}' == 'success' ]
+          then
+            echo "::set-output name=SLACK_MESSAGE::Success :white_check_mark:"
+          elif [ '${{ env.WORKFLOW_CONCLUSION }}'  == 'failure' ]
+          then
+            echo "::set-output name=SLACK_MESSAGE::Failed :x:"  
+          elif [ '${{ env.WORKFLOW_CONCLUSION }}'  == 'cancelled' ]
+          then
+            echo "::set-output name=SLACK_MESSAGE::Cancelled :grey_exclamation:"  
+          fi
+      - name: Slack Notification
+        uses: rtCamp/action-slack-notify@v2
+        env:
+          SLACK_COLOR: ${{ env.WORKFLOW_CONCLUSION }} # or a specific color like 'good' or '#ff00ff'
+          SLACK_ICON: https://w7.pngwing.com/pngs/464/659/png-transparent-devops-computer-icons-agile-software-development-others-miscellaneous-text-orange-thumbnail.png
+          SLACK_MESSAGE: ${{ steps.body.outputs.SLACK_MESSAGE }}
+          SLACK_TITLE: Build Status
+          SLACK_FOOTER: '<${{ github.server_url }}/${{ github.repository }}|${{ github.repository }}>'
+          SLACK_USERNAME: Siren-alerts
+          SLACK_WEBHOOK: ${{ secrets[env.SLACK_WEBHOOK_URL] }}
