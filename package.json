@@ -1,5 +1,5 @@
 {
-  "name": "@siren/js-sdk",
+  "name": "@sirenapp/js-sdk",
   "version": "0.0.1",
   "description": "JavaScript middleware designed to streamline interaction for managing and displaying in-app notifications seamlessly",
   "main": "dist/umd/siren-js-umd-sdk.js",
