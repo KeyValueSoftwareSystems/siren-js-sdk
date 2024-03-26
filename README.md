@@ -7,11 +7,11 @@ The Siren JS SDK for In-App Notifications enhances Siren's capabilities by provi
 You can install the js sdk from npm 
 
 ```bash
-npm install @siren/js-sdk
+npm install @sirenapp/js-sdk
 ```
 or from yarn
 ```bash
-yarn add @siren/js-sdk
+yarn add @sirenapp/js-sdk
 ```
 or from cdn
 ```bash
@@ -23,7 +23,7 @@ or from cdn
 Initialize the SDK by creating a class instance as follows
 
 ```bash
-import Siren from "@siren/js-sdk"
+import Siren from "@sirenapp/js-sdk"
 
 const sirenInstance = new Siren({
         token: "your-user-token",
