@@ -1,6 +1,6 @@
 import * as http from "../../src/services/http";
 import notificationsBulkUpdates from "../../src/api/notificationsBulkUpdates";
-import { BulkUpdateType, ErrorLevelType } from "../../src/constants/generic";
+import { ApiOperationType, BulkUpdateType, ErrorLevelType } from "../../src/constants/generic";
 
 describe("notificationsBulkUpdates", () => {
   const token = "1234";
@@ -25,6 +25,7 @@ describe("notificationsBulkUpdates", () => {
         path: `api/v2/in-app/recipients/${inAppRecipientId}/notifications/bulk-update`,
         token,
         errorLevel: ErrorLevelType.ERROR,
+        operation: ApiOperationType.BULK_READ
       },
       actionInfo
     );
@@ -49,6 +50,7 @@ describe("notificationsBulkUpdates", () => {
         path: `api/v2/in-app/recipients/${inAppRecipientId}/notifications/bulk-update`,
         token,
         errorLevel: ErrorLevelType.ERROR,
+        operation: ApiOperationType.BULK_READ
       },
       actionInfo
     );

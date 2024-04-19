@@ -16,7 +16,7 @@ describe("Siren Class", () => {
   const MissingParameterError = {
     Type: "ERROR",
     Message: "Missing required parameter",
-    Code: "MISSING_REQUIRED_PARAMETER",
+    Code: "MISSING_PARAMETER",
   };
 
   beforeAll(()=>{
@@ -281,7 +281,7 @@ describe("Siren Class", () => {
         .mockImplementation(() =>
           Promise.resolve({ data: Response, error: null })
         );
-      const res = await sirenInstance.markNotificationAsReadById("1");
+      const res = await sirenInstance.markAsReadById("1");
 
       expect(mockApi).toHaveBeenCalledTimes(1);
       expect(mockApi).toHaveBeenCalledWith(
@@ -301,7 +301,7 @@ describe("Siren Class", () => {
           error: ApiError,
         })
       );
-      const res = await sirenInstance.markNotificationAsReadById("1");
+      const res = await sirenInstance.markAsReadById("1");
 
       expect(mockApi).toHaveBeenCalledWith(
         constructorProps.token,
@@ -314,7 +314,7 @@ describe("Siren Class", () => {
       });
     });
     it("should call throw error with invalid id", async () => {
-      const res = await sirenInstance.markNotificationAsReadById(null as any);
+      const res = await sirenInstance.markAsReadById(null as any);
 
       expect(res).toEqual({
         data: null,
@@ -338,7 +338,7 @@ describe("Siren Class", () => {
         .mockImplementation(() =>
           Promise.resolve({ data: Response, error: null })
         );
-      const res = await sirenInstance.markNotificationsAsReadByDate(
+      const res = await sirenInstance.markAsReadByDate(
         "2024-02-24T05:47:38.519+00:00"
       );
 
@@ -365,7 +365,7 @@ describe("Siren Class", () => {
             error: ApiError,
           })
         );
-      const res = await sirenInstance.markNotificationsAsReadByDate(
+      const res = await sirenInstance.markAsReadByDate(
         "2024-02-24T05:47:38.519+00:00"
       );
 
@@ -383,7 +383,7 @@ describe("Siren Class", () => {
       });
     });
     it("should call throw error with invalid date", async () => {
-      const res = await sirenInstance.markNotificationsAsReadByDate(
+      const res = await sirenInstance.markAsReadByDate(
         null as any
       );
 
@@ -409,7 +409,7 @@ describe("Siren Class", () => {
         .mockImplementation(() =>
           Promise.resolve({ data: Response, error: null })
         );
-      const res = await sirenInstance.deleteNotificationById("1");
+      const res = await sirenInstance.deleteById("1");
 
       expect(mockApi).toHaveBeenCalledTimes(1);
       expect(mockApi).toHaveBeenCalledWith(
@@ -431,7 +431,7 @@ describe("Siren Class", () => {
             error: ApiError,
           })
         );
-      const res = await sirenInstance.deleteNotificationById("1");
+      const res = await sirenInstance.deleteById("1");
 
       expect(mockApi).toHaveBeenCalledWith(
         constructorProps.token,
@@ -444,7 +444,7 @@ describe("Siren Class", () => {
       });
     });
     it("should call throw error with invalid id", async () => {
-      const res = await sirenInstance.deleteNotificationById(null as any);
+      const res = await sirenInstance.deleteById(null as any);
 
       expect(res).toEqual({
         data: null,
@@ -468,7 +468,7 @@ describe("Siren Class", () => {
         .mockImplementation(() =>
           Promise.resolve({ data: Response, error: null })
         );
-      const res = await sirenInstance.deleteNotificationsByDate(
+      const res = await sirenInstance.deleteByDate(
         "2024-02-24T05:47:38.519+00:00"
       );
 
@@ -495,7 +495,7 @@ describe("Siren Class", () => {
             error: ApiError,
           })
         );
-      const res = await sirenInstance.deleteNotificationsByDate(
+      const res = await sirenInstance.deleteByDate(
         "2024-02-24T05:47:38.519+00:00"
       );
 
@@ -513,7 +513,7 @@ describe("Siren Class", () => {
       });
     });
     it("should call throw error with invalid date", async () => {
-      const res = await sirenInstance.deleteNotificationsByDate(null as any);
+      const res = await sirenInstance.deleteByDate(null as any);
 
       expect(res).toEqual({
         data: null,
@@ -549,7 +549,7 @@ describe("Siren Class", () => {
         .mockImplementation(() =>
           Promise.resolve({ data: Response, error: null })
         );
-      const res = await sirenInstance.markNotificationsAsViewed(
+      const res = await sirenInstance.markAllAsViewed(
         "2024-02-24T05:47:38.519+00:00"
       );
 
@@ -575,7 +575,7 @@ describe("Siren Class", () => {
             error: ApiError,
           })
         );
-      const res = await sirenInstance.markNotificationsAsViewed(
+      const res = await sirenInstance.markAllAsViewed(
         "2024-02-24T05:47:38.519+00:00"
       );
 
@@ -592,7 +592,7 @@ describe("Siren Class", () => {
       });
     });
     it("should call throw error with invalid date", async () => {
-      const res = await sirenInstance.markNotificationsAsViewed(null as any);
+      const res = await sirenInstance.markAllAsViewed(null as any);
 
       expect(res).toEqual({
         data: null,

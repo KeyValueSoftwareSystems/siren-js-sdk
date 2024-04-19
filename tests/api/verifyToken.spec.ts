@@ -1,6 +1,6 @@
 import * as http from "../../src/services/http";
 import verifyToken from "../../src/api/verifyToken";
-import { ErrorLevelType } from "../../src/constants/generic";
+import { ApiOperationType, ErrorLevelType } from "../../src/constants/generic";
 
 describe("verifyToken", () => {
   const token = "1234";
@@ -19,6 +19,7 @@ describe("verifyToken", () => {
       token,
       errorLevel: ErrorLevelType.ERROR,
       onError,
+      operation: ApiOperationType.VERIFY_TOKEN
     });
     expect(response).toEqual({ data, error: null });
   });
@@ -41,6 +42,7 @@ describe("verifyToken", () => {
       token,
       errorLevel: ErrorLevelType.ERROR,
       onError,
+      operation: ApiOperationType.VERIFY_TOKEN
     });
     expect(response).toEqual({ data: null, error });
   });
