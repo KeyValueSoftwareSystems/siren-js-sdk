@@ -1,9 +1,9 @@
 import { fetch as fetchPolyfill } from "whatwg-fetch";
-import type { FetchNotificationsType } from "../types";
+import type { FetchNotificationsParamsType } from "../types";
 
 const addQueryParams = (
   url: string,
-  params: FetchNotificationsType
+  params: FetchNotificationsParamsType
 ): string => {
   const queryString = Object.entries(params)
     .map((key) => `${encodeURIComponent(key[0])}=${encodeURIComponent(key[1])}`)
@@ -15,7 +15,7 @@ const addQueryParams = (
 const fetch: (
   input: RequestInfo,
   init?: RequestInit,
-  queryParams?: FetchNotificationsType
+  queryParams?: FetchNotificationsParamsType
 ) => Promise<Response> = (input, init, queryParams) => {
   const urlWithParams = queryParams
     ? addQueryParams(input as string, queryParams)

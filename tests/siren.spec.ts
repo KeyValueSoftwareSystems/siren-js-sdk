@@ -1,6 +1,6 @@
 import { Siren } from "../src/Siren";
 import * as Apis from "../src/api";
-import { BulkUpdateType } from "../src/constants/generic";
+import { BulkUpdateType, EventType } from "../src/constants/generic";
 
 describe("Siren Class", () => {
   const constructorProps = {
@@ -209,9 +209,8 @@ describe("Siren Class", () => {
       jest.spyOn(window, "clearInterval");
       const sirenInstance: Siren = new Siren(constructorProps);
 
-      sirenInstance.stopRealTimeNotificationFetch();
+      sirenInstance.stopRealTimeFetch(EventType.NOTIFICATION);
       expect(window.clearInterval).toHaveBeenCalledTimes(1);
-      expect(window.clearInterval).toHaveBeenCalled();
     });
   });
   describe("stopRealTimeUnviewedCountFetch", () => {
@@ -223,9 +222,8 @@ describe("Siren Class", () => {
       jest.spyOn(window, "clearInterval");
       const sirenInstance: Siren = new Siren(constructorProps);
 
-      sirenInstance.stopRealTimeUnviewedCountFetch();
+      sirenInstance.stopRealTimeFetch(EventType.UNVIEWED_COUNT);
       expect(window.clearInterval).toHaveBeenCalledTimes(1);
-      expect(window.clearInterval).toHaveBeenCalled();
     });
   });
 

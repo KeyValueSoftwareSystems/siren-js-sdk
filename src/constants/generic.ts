@@ -27,11 +27,7 @@ export enum VerificationStatus {
 }
 
 export const ErrorMap = {
-  INVALID_TOKEN: { code: "INVALID_TOKEN", message: "Invalid token" },
-  INVALID_RECIPIENT_ID: {
-    code: "INVALID_RECIPIENT_ID",
-    message: "Invalid recipient id",
-  },
+  INVALID_CREDENTIALS: { code: "INVALID_CREDENTIALS", message: "Failed to authenticate given credentials" },
   MISSING_PARAMETER: {
     code: "MISSING_REQUIRED_PARAMETER",
     message: "Missing required parameter",
@@ -52,6 +48,10 @@ export const ErrorMap = {
     code: "TOKEN_VERIFICATION_PENDING",
     message: "Token verification is pending",
   },
+  INVALID_CALLBACK_FUNCTION: {
+    code: "INVALID_CALLBACK_FUNCTION",
+    message: "Invalid callback function",
+  },
 };
 
 export enum SirenErrorTypes {
@@ -64,3 +64,17 @@ export enum SirenErrorTypes {
 }
 
 export const DATA_FETCH_INTERVAL = 5000;
+
+export enum  ApiOperationType {
+  FETCH_COUNT = "FETCH_COUNT",
+  FETCH_LIST = "FETCH_LIST",
+  BULK_DELETE = "BULK_DELETE",
+  BULK_READ = "BULK_READ",
+  DELETE_BY_ID = "DELETE_BY_ID",
+  READ_BY_ID = "READ_BY_ID",
+}
+
+export enum EventType {
+  NOTIFICATION = "NOTIFICATION",
+  UNVIEWED_COUNT = "UNVIEWED_COUNT",
+}
