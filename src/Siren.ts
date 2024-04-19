@@ -54,21 +54,13 @@ export class Siren {
     this.fetchUnviewedNotificationsCount =
       this.fetchUnviewedNotificationsCount.bind(this);
     this.fetchAllNotifications = this.fetchAllNotifications.bind(this);
-    this.startRealTimeNotificationFetch =
-      this.startRealTimeNotificationFetch.bind(this);
-    this.startRealTimeUnviewedCountFetch =
-      this.startRealTimeUnviewedCountFetch.bind(this);
-    this.stopRealTimeNotificationFetch =
-      this.stopRealTimeNotificationFetch.bind(this);
-    this.stopRealTimeUnviewedCountFetch =
-      this.stopRealTimeUnviewedCountFetch.bind(this);
-    this.markNotificationAsReadById =
-      this.markNotificationAsReadById.bind(this);
-    this.markNotificationsAsReadByDate =
-      this.markNotificationsAsReadByDate.bind(this);
-    this.deleteNotificationById = this.deleteNotificationById.bind(this);
-    this.deleteNotificationsByDate = this.deleteNotificationsByDate.bind(this);
-    this.markNotificationsAsViewed = this.markNotificationsAsViewed.bind(this);
+    this.startRealTimeFetch = this.startRealTimeFetch.bind(this);
+    this.stopRealTimeFetch = this.stopRealTimeFetch.bind(this);
+    this.markAsReadById = this.markAsReadById.bind(this);
+    this.markAsReadByDate = this.markAsReadByDate.bind(this);
+    this.deleteById = this.deleteById.bind(this);
+    this.deleteByDate = this.deleteByDate.bind(this);
+    this.markAllAsViewed = this.markAllAsViewed.bind(this);
   }
   /**
    * Creates a new `Siren` instance with the provided configuration.
@@ -203,7 +195,9 @@ export class Siren {
   }
 
   /**
-   * Stops the real-time unviewed notification count fetching , if active.
+   * Stops the real-time data fetching , if active.
+   * 
+   * @param {EventType} eventType - For identifying the event type. This can be either `NOTIFICATIONS` or `UNVIEWED_COUNT`.
    */
   stopRealTimeFetch(eventType: EventType): void {
     switch(eventType) {
@@ -226,7 +220,7 @@ export class Siren {
    *
    */
 
-  async markNotificationAsReadById(
+  async markAsReadById(
     id: string
   ): Promise<NotificationDataResponse | null> {
     const hasPermission = this.authorizeUserAction();
@@ -249,7 +243,7 @@ export class Siren {
    *   - An `ActionResponse` object on success, contains "SUCCESS" as data.
    */
 
-  async markNotificationsAsReadByDate(
+  async markAsReadByDate(
     startDate: string
   ): Promise<ActionResponse | null> {
     const hasPermission = this.authorizeUserAction();
@@ -276,7 +270,7 @@ export class Siren {
    *   - An `ActionResponse` object on success, containing details about the operation.
    */
 
-  async deleteNotificationById(id: string): Promise<ActionResponse | null> {
+  async deleteById(id: string): Promise<ActionResponse | null> {
     const hasPermission = this.authorizeUserAction();
 
     if (!hasPermission) return this.getErrorForUnauthorizedAction();
@@ -297,7 +291,7 @@ export class Siren {
    * @returns {Promise<ActionResponse>}
    *   - An `ActionResponse` object on success, containing details about the operation.
    */
-  async deleteNotificationsByDate(
+  async deleteByDate(
     startDate: string
   ): Promise<ActionResponse | null> {
     const hasPermission = this.authorizeUserAction();
@@ -323,7 +317,7 @@ export class Siren {
    *   - A `MarkAsViewedResponse` object on success, containing details about the operation.
    *
    */
-  async markNotificationsAsViewed(
+  async markAllAsViewed(
     startDate: string
   ): Promise<MarkAsViewedResponse | null> {
     const hasPermission = this.authorizeUserAction();
@@ -423,8 +417,8 @@ export class Siren {
     if (this?.tokenValidationStatus === VerificationStatus.FAILED) {
       const errorObj = new SirenError(
         SirenErrorTypes.ERROR,
-        ErrorMap.TOKEN_VERIFICATION_FAILED.message,
-        ErrorMap.TOKEN_VERIFICATION_FAILED.code
+        ErrorMap.UNAUTHORIZED_OPERATION.message,
+        ErrorMap.UNAUTHORIZED_OPERATION.code
       );
 
       if (this.onError) this.onError(errorObj.getError());
@@ -443,8 +437,8 @@ export class Siren {
         data: null,
         error: {
           Type: ErrorLevelType.ERROR,
-          Message: ErrorMap.TOKEN_VERIFICATION_PENDING.message,
-          Code: ErrorMap.TOKEN_VERIFICATION_PENDING.code,
+          Message: ErrorMap.AUTHENTICATION_PENDING.message,
+          Code: ErrorMap.AUTHENTICATION_PENDING.code,
         },
       };
 
@@ -452,8 +446,8 @@ export class Siren {
       data: null,
       error: {
         Type: ErrorLevelType.ERROR,
-        Message: ErrorMap.TOKEN_VERIFICATION_FAILED.message,
-        Code: ErrorMap.TOKEN_VERIFICATION_FAILED.code,
+        Message: ErrorMap.UNAUTHORIZED_OPERATION.message,
+        Code: ErrorMap.UNAUTHORIZED_OPERATION.code,
       },
     };
   }
