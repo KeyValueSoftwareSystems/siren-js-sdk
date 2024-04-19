@@ -1,5 +1,5 @@
 import "promise-polyfill/src/polyfill";
-import type { VerificationStatus, EventType } from "./constants/generic";
+import type { VerificationStatus, EventType, ApiOperationType } from "./constants/generic";
 
 /**
  * An interface representing the response structure of the Notifications API.
@@ -93,6 +93,7 @@ export type HttpOptions = {
   errorLevel?: ErrorLevel;
   queryParams?: FetchNotificationsParamsType;
   onError?: ErrorCallbackType;
+  operation?: ApiOperationType;
 };
 
 export type ErrorLevel = "silent" | "info" | "warn" | "error" | "fatal";

@@ -1,7 +1,8 @@
 import SirenError from "./error";
 import type { SirenErrorType, ActionCallbackType } from "./types";
 
-import { ErrorMap, SirenErrorTypes } from "./constants/generic";
+import type { ApiOperationType} from "./constants/generic";
+import { API_ERROR_MAP, ErrorMap, SirenErrorTypes } from "./constants/generic";
 
 /**
  * Validates and sanitizes session data, calling an error handler if any issues found.
@@ -104,3 +105,7 @@ export const getStartDate = (date: string): string => {
 
   return currentDateTime.toISOString();
 };
+
+export const generateApiError = (operation?: ApiOperationType): { code: string, message: string } => {
+  return operation ? API_ERROR_MAP[operation] : ErrorMap.GENERIC_API_ERROR;
+}

@@ -1,4 +1,4 @@
-import { ErrorLevelType } from "../constants/generic";
+import { ApiOperationType, ErrorLevelType } from "../constants/generic";
 import { httpGet } from "../services/http";
 import type {
   ErrorCallbackType,
@@ -17,6 +17,7 @@ const verifyToken = (
     token,
     errorLevel: ErrorLevelType.ERROR,
     onError,
+    operation: ApiOperationType.VERIFY_TOKEN,
   });
 
   return resp;

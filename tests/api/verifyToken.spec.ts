@@ -27,7 +27,7 @@ describe("verifyToken", () => {
     const error = {
       Type: "ERROR",
       Message: "Token verification failed",
-      Code: "TOKEN_VERIFICATION_FAILED",
+      Code: "AUTHENTICATION_FAILED",
     };
 
     jest.spyOn(http, "httpGet").mockResolvedValueOnce({

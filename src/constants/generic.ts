@@ -29,12 +29,12 @@ export enum VerificationStatus {
 export const ErrorMap = {
   INVALID_CREDENTIALS: { code: "INVALID_CREDENTIALS", message: "Failed to authenticate given credentials" },
   MISSING_PARAMETER: {
-    code: "MISSING_REQUIRED_PARAMETER",
+    code: "MISSING_PARAMETER",
     message: "Missing required parameter",
   },
-  TOKEN_VERIFICATION_FAILED: {
-    code: "TOKEN_VERIFICATION_FAILED",
-    message: "This operation requires a valid token",
+  UNAUTHORIZED_OPERATION: {
+    code: "UNAUTHORIZED_OPERATION",
+    message: "This operation require valid credentials",
   },
   INVALID_ERROR_FUNCTION: {
     code: "INVALID_ERROR_FUNCTION",
@@ -42,11 +42,11 @@ export const ErrorMap = {
   },
   GENERIC_API_ERROR: {
     code: "API_ERROR",
-    message: "Api error",
+    message: "Something went wrong",
   },
-  TOKEN_VERIFICATION_PENDING: {
-    code: "TOKEN_VERIFICATION_PENDING",
-    message: "Token verification is pending",
+  AUTHENTICATION_PENDING: {
+    code: "AUTHENTICATION_PENDING",
+    message: "Authentication in progress",
   },
   INVALID_CALLBACK_FUNCTION: {
     code: "INVALID_CALLBACK_FUNCTION",
@@ -72,9 +72,46 @@ export enum  ApiOperationType {
   BULK_READ = "BULK_READ",
   DELETE_BY_ID = "DELETE_BY_ID",
   READ_BY_ID = "READ_BY_ID",
+  MARK_AS_VIEWED = "MARK_AS_VIEWED",
+  VERIFY_TOKEN = "VERIFY_TOKEN",
+}
+
+export const API_ERROR_MAP = {
+  [ApiOperationType.FETCH_LIST]: {
+    code: "NOTIFICATION_FETCH_FAILED",
+    message: "Failed to fetch notifications",
+  },
+  [ApiOperationType.FETCH_COUNT]: {
+    code: "UNVIEWED_COUNT_FETCH_FAILED",
+    message: "Failed to fetch unviewed notifications count",
+  },
+  [ApiOperationType.READ_BY_ID]: {
+    code: "MARK_AS_READ_FAILED",
+    message: "Failed to mark notification as read",
+  },
+  [ApiOperationType.DELETE_BY_ID]: {
+    code: "DELETE_FAILED",
+    message: "Failed to delete notification",
+  },
+  [ApiOperationType.MARK_AS_VIEWED]: {  
+    code: "MARK_ALL_AS_VIEWED_FAILED",
+    message: "Failed to mark notification as viewed",
+  },
+  [ApiOperationType.BULK_DELETE]: {
+    code: "BULK_DELETE_FAILED",
+    message: "Bulk deletion of notifications failed",
+  },
+  [ApiOperationType.BULK_READ]: {
+    code: "MARK_ALL_AS_READ_FAILED",
+    message: "Failed to mark all notifications as read",
+  },
+  [ApiOperationType.VERIFY_TOKEN]: {
+    code: "AUTHENTICATION_FAILED",
+    message: "Failed to authenticate given credentials",
+  },
 }
 
 export enum EventType {
-  NOTIFICATION = "NOTIFICATION",
+  NOTIFICATION = "NOTIFICATIONS",
   UNVIEWED_COUNT = "UNVIEWED_COUNT",
 }

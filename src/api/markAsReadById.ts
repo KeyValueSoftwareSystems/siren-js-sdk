@@ -1,4 +1,4 @@
-import { ErrorLevelType } from "../constants/generic";
+import { ApiOperationType, ErrorLevelType } from "../constants/generic";
 import { httpPatch } from "../services/http";
 import type { NotificationDataResponse } from "../types";
 
@@ -14,11 +14,12 @@ const markAsReadById = (
       path,
       token,
       errorLevel: ErrorLevelType.ERROR,
+      operation: ApiOperationType.READ_BY_ID,
     },
     {
       isRead: true,
       isDelivered: false,
-    }
+    },
   );
 
   return resp;
