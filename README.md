@@ -123,7 +123,7 @@ const notifications = await sirenInstance.fetchAllNotifications({ page: 0, size:
             <th>Argument</th>
             <th>Description</th>
             <th>Type</th>
-            <th>Optional</th>
+            <th>Mandatory</th>
             <th>Default</th>
         </tr>
     </thead>
@@ -208,7 +208,7 @@ Below are the accepted filters for notifications
             <th>Argument</th>
             <th>Description</th>
             <th>Type</th>
-            <th>Optional</th>
+            <th>Mandatory</th>
             <th>Default</th>
         </tr>
     </thead>
