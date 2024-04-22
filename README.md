@@ -4,16 +4,20 @@ The Siren JS SDK for In-App Notifications enhances Siren's capabilities by provi
 
 ## Installation
 
-You can install the js sdk from npm 
+You can install the js sdk from npm
 
 ```bash
 npm install @sirenapp/js-sdk
 ```
+
 or from yarn
+
 ```bash
 yarn add @sirenapp/js-sdk
 ```
+
 or from cdn
+
 ```bash
 <script src="https://siren-js.sirenapp.io/siren-js-umd-sdk.js"></script>
 ```
@@ -32,19 +36,18 @@ const sirenInstance = new Siren({
             # error callback function
         });
         actionCallbacks:{
-            onNotificationReceived?: (response: NotificationsApiResponse) => {
-                 # callback function on getting notifications
-            };
-            onUnViewedCountReceived?: (response: UnviewedCountApiResponse) => {
-                 # callback function on getting unviewed count
+            onEventReceive?: (response: NotificationsApiResponse, eventType: 'NOTIFICATIONS'| 'UNVIEWED_COUNT') => {
+                 # callback function to receive data
             };
             onStatusChange?: (status: 'SUCCESS' | 'FAILED' | 'PENDING') =>{
                   # callback function triggered when token verification status changes
             }
         }
 ```
+
 All the exposed methods can be accessed using sirenInstance object.
 For example,to fetch all notifications,
+
 ```bash
 const response = await sirenInstance.fetchAllNotifications({ page: 0, size: 10 })
 ```
@@ -88,24 +91,28 @@ Siren constructor accepts the following arguments
     </tbody>
 </table>
 
-
 ## Siren Methods
 
 ### 1. verifyToken
+
 This method verifies the validity of the given tokens (recipientId and userToken).This method is called automatically while creating the instance . Once the verification is successful, the remaining exposed methods can be accessed.
+
 ```bash
 await sirenInstance.verifyToken();
 ```
 
 ### 2. fetchUnviewedNotificationsCount
+
 This method retrieves the count of unviewed notifications.
+
 ```bash
 const { unviewedCount } = await sirenInstance.fetchUnviewedNotificationsCount()
 ```
 
-
 ### 3. fetchAllNotifications
+
 This method retrieves list of notifications in a paginated manner.
+
 ```bash
 const notifications = await sirenInstance.fetchAllNotifications({ page: 0, size: 15, start: '', end: '', isRead: false });
 ```
@@ -162,6 +169,7 @@ const notifications = await sirenInstance.fetchAllNotifications({ page: 0, size:
 </table>
 
 #### Response
+
 ```bash
  interface Notifications = {
     id: string;
@@ -182,13 +190,18 @@ const notifications = await sirenInstance.fetchAllNotifications({ page: 0, size:
     isRead: boolean;
 }[]
 ```
-### 4. startRealTimeNotificationFetch
-This method initiates the real-time fetching of notifications
-```bash
-await sirenInstance.startRealTimeNotificationFetch({ page: 0, size: 15, start: '', end: '', isRead: false });
-```
-The notifications received can be subscribed using the `onNotificationReceived` actionCallback.
 
+### 4. startRealTimeFetch
+
+By specifying the parameter eventType as either `NOTIFICATIONS` or `UNVIEWED_COUNT`, this method triggers the real-time retrieval of notifications or the count of unviewed notifications. If `NOTIFICATIONS` is selected, further parameters (`params`) can be provided for additional customization or filtering
+
+```bash
+sirenInstance.startRealTimeFetch({ eventType: NOTIFICATIONS, params:{ page: 0, size: 15, start: '', end: '', isRead: false }});
+
+sirenInstance.startRealTimeFetch({ eventType: UNVIEWED_COUNT });
+```
+
+Below are the accepted filters for notifications
 <table>
     <thead>
         <tr>
@@ -238,55 +251,56 @@ The notifications received can be subscribed using the `onNotificationReceived` 
     </tbody>
 </table>
 
-### 5. startRealTimeUnviewedCountFetch
-This method initiates the real-time fetching of unviewed notification count.The count can be subscribed using the onUnViewedCountReceived actionCallback. It returns the count after the last markNotificationsAsViewed function call.
+### 5. stopRealTimeFetch
+
+By specifying the parameter eventType as either `NOTIFICATIONS` or `UNVIEWED_COUNT`, this method stops the real-time retrieval of notifications or the count of unviewed notifications.
+
 ```bash
- await sirenInstance.startRealTimeUnviewedCountFetch();
+sirenInstance.stopRealTimeFetch(NOTIFICATIONS);
+
+
+sirenInstance.stopRealTimeFetch(UNVIEWED_COUNT);
 ```
 
-### 6. stopRealTimeNotificationFetch
-This method stops the fetching of realtime notifications
-```bash
-await sirenInstance.stopRealTimeNotificationFetch();
-```
+### 6. markAsReadById
 
-### 7. stopRealTimeUnviewedCountFetch
-This method stops the fetching of realtime unviewed count
-```bash
-await sirenInstance.stopRealTimeUnviewedCountFetch();
-```
-
-### 8. markAsReadById
 This method marks the notification as read. It accepts a notification id as an argument.
+
 ```bash
 await sirenInstance.markAsReadById("your-notification-id");
 ```
 
-### 9. markNotificationsAsReadByDate
+### 7. markAsReadByDate
+
 This method marks the notifications as read till the given date.<br />
 It accepts an ISO date string as an argument.
+
 ```bash
-await sirenInstance.markNotificationsAsReadByDate("2011-10-05T14:48:00.000Z");
+await sirenInstance.markAsReadByDate("2011-10-05T14:48:00.000Z");
 ```
 
-### 10. deleteNotificationById
+### 8. deleteById
+
 This method deletes a notification. It accepts a notification id as an argument.
+
 ```bash
-await sirenInstance.deleteNotificationById("your-notification-id");
+await sirenInstance.deleteById("your-notification-id");
 ```
 
-### 11. deleteNotificationsByDate
+### 9. deleteByDate
+
 This method deletes the notifications till the given date.<br />
 It accepts an ISO date string as an argument
 
 ```bash
-await sirenInstance.deleteNotificationsByDate("2011-10-05T14:48:00.000Z");
+await sirenInstance.deleteByDate("2011-10-05T14:48:00.000Z");
 ```
 
-### 12. markNotificationsAsViewed
+### 10. markAllAsViewed
+
 This method marks the notifications as viewed till the given date. This sets the unviewed count as 0 <br />
 It accepts an ISO date string as an argument
 
 ```bash
-await sirenInstance.markNotificationsAsViewed("2011-10-05T14:48:00.000Z");
+await sirenInstance.markAllAsViewed("2011-10-05T14:48:00.000Z");
 ```
