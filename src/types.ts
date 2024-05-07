@@ -1,5 +1,5 @@
 import "promise-polyfill/src/polyfill";
-import type { VerificationStatus } from "./constants/generic";
+import type { VerificationStatus, EventType, ApiOperationType } from "./constants/generic";
 
 /**
  * An interface representing the response structure of the Notifications API.
@@ -29,6 +29,7 @@ export interface NotificationDataType {
     subHeader: string;
     body: string;
     actionUrl: string;
+    thumbnailUrl?: string | null;
     avatar: {
       imageUrl: string;
       actionUrl: string | null;
@@ -91,8 +92,9 @@ export type HttpOptions = {
   path: string;
   token: string;
   errorLevel?: ErrorLevel;
-  queryParams?: FetchNotificationsType;
+  queryParams?: FetchNotificationsParamsType;
   onError?: ErrorCallbackType;
+  operation?: ApiOperationType;
 };
 
 export type ErrorLevel = "silent" | "info" | "warn" | "error" | "fatal";
@@ -100,7 +102,7 @@ export type ErrorLevel = "silent" | "info" | "warn" | "error" | "fatal";
 /**
  * An interface defining the structure of query parameters used for fetching notifications.
  */
-export type FetchNotificationsType = {
+export type FetchNotificationsParamsType = {
   /**
    * Optional page number for pagination (defaults to 1).
    */
@@ -142,8 +144,7 @@ export type InitConfigType = {
  * Defining the structure of callback functions for handling different notification-related events.
  */
 export type ActionCallbackType = {
-  onNotificationReceived?: (response: NotificationsApiResponse) => void;
-  onUnViewedCountReceived?: (response: UnviewedCountApiResponse) => void;
+  onEventReceive?: (response: NotificationsApiResponse | UnviewedCountApiResponse, eventType: EventType) => void;
   onStatusChange?: (status: VerificationStatus) => void
 };
 
@@ -156,6 +157,7 @@ type Message = {
   subHeader: string;
   body: string;
   actionUrl: string;
+  thumbnailUrl?: string | null;
   avatar: {
     imageUrl: string;
     actionUrl: string | null;

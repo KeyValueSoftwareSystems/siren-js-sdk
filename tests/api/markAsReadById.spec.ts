@@ -1,6 +1,6 @@
 import * as http from "../../src/services/http";
 import markAsReadById from "../../src/api/markAsReadById";
-import { ErrorLevelType } from "../../src/constants/generic";
+import { ApiOperationType, ErrorLevelType } from "../../src/constants/generic";
 
 describe("markAsReadById", () => {
   const token = "1234";
@@ -57,6 +57,7 @@ describe("markAsReadById", () => {
         path: `api/v2/in-app/recipients/${inAppRecipientId}/notifications/1`,
         token,
         errorLevel: ErrorLevelType.ERROR,
+        operation: ApiOperationType.READ_BY_ID
       },
       {
         isRead: true,
@@ -80,6 +81,7 @@ describe("markAsReadById", () => {
         path: `api/v2/in-app/recipients/${inAppRecipientId}/notifications/1`,
         token,
         errorLevel: ErrorLevelType.ERROR,
+        operation: ApiOperationType.READ_BY_ID
       },
       {
         isRead: true,

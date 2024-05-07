@@ -1,6 +1,6 @@
 import * as http from "../../src/services/http";
 import deleteNotificationById from "../../src/api/deleteNotificationById";
-import { ErrorLevelType } from "../../src/constants/generic";
+import { ApiOperationType, ErrorLevelType } from "../../src/constants/generic";
 
 describe("deleteNotificationById", () => {
   const token = "12345";
@@ -22,6 +22,7 @@ describe("deleteNotificationById", () => {
       path: `api/v2/in-app/recipients/${inAppRecipientId}/notifications/${inAppNotificationId}`,
       token,
       errorLevel: ErrorLevelType.ERROR,
+      operation: ApiOperationType.DELETE_BY_ID
     });
     expect(response).toEqual({ data: "SUCCESS", error: null });
   });

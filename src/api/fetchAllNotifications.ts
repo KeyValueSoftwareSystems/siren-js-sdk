@@ -1,14 +1,14 @@
-import { ErrorLevelType } from "../constants/generic";
+import { ApiOperationType, ErrorLevelType } from "../constants/generic";
 import { httpGet } from "../services/http";
 import type {
-  FetchNotificationsType,
+  FetchNotificationsParamsType,
   NotificationsApiResponse,
 } from "../types";
 
 const fetchAllNotifications = (
   token: string,
   inAppRecipientId: string,
-  params?: FetchNotificationsType
+  params?: FetchNotificationsParamsType
 ): Promise<NotificationsApiResponse> => {
   const path = `api/v2/in-app/recipients/${inAppRecipientId}/notifications`;
 
@@ -17,6 +17,7 @@ const fetchAllNotifications = (
     token,
     errorLevel: ErrorLevelType.ERROR,
     queryParams: params,
+    operation: ApiOperationType.FETCH_LIST
   });
 
   return resp;
