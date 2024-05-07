@@ -3,12 +3,12 @@ import SirenError from "../error";
 import {
   API_DOMAIN,
   ErrorLevelType,
-  ErrorMap,
   HttpMethodOptions,
   SirenErrorTypes,
 } from "../constants/generic";
 import { type HttpOptions, type ErrorLevel } from "../types";
 import type { ErrorCallbackType, SirenErrorType } from "../types";
+import { generateApiError } from "../utils";
 
 export function http(
   options: HttpOptions,
@@ -22,6 +22,7 @@ export function http(
     queryParams,
     token,
     onError,
+    operation
   } = options;
 
   const request: RequestInit = {
@@ -56,21 +57,22 @@ export function http(
 
       if (response.ok) return { data: data.data, error: null, meta: data.meta ?? null };
 
+      const { code, message } = generateApiError(operation);
       const error = handleFetchError(
-        data?.error?.message ||
-          `HTTP error! status: ${response.status} ${response.statusText}`,
+        data?.error?.message || message,
         errorLevel,
-        data?.error?.errorCode || ErrorMap.GENERIC_API_ERROR.code,
+        data?.error?.errorCode || code,
         onError
       );
 
       return { data: null, error };
     })
     .catch(() => {
+      const { code, message } = generateApiError(operation);
       const error = handleFetchError(
-        options.errorMessage || `Service is not available`,
+        options.errorMessage || message,
         errorLevel,
-        ErrorMap.GENERIC_API_ERROR.code,
+        code,
         onError
       );
 

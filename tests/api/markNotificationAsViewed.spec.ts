@@ -1,6 +1,6 @@
 import * as http from "../../src/services/http";
 import markNotificationsAsViewed from "../../src/api/markNotificationsAsViewed";
-import { ErrorLevelType } from "../../src/constants/generic";
+import { ApiOperationType, ErrorLevelType } from "../../src/constants/generic";
 
 describe("markNotificationsAsViewed", () => {
   const token = "1234";
@@ -19,6 +19,7 @@ describe("markNotificationsAsViewed", () => {
         path: `api/v2/in-app/recipients/${inAppRecipientId}`,
         token,
         errorLevel: ErrorLevelType.ERROR,
+        operation: ApiOperationType.MARK_AS_VIEWED
       },
       {
         lastOpened: "2024-02-24T05:47:38.519+00:00",
@@ -43,6 +44,7 @@ describe("markNotificationsAsViewed", () => {
         path: `api/v2/in-app/recipients/${inAppRecipientId}`,
         token,
         errorLevel: ErrorLevelType.ERROR,
+        operation: ApiOperationType.MARK_AS_VIEWED
       },
       {
         lastOpened: "2024-02-24T05:47:38.519+00:00",

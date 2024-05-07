@@ -1,6 +1,6 @@
 import * as http from "../../src/services/http";
 import fetchUnviewedNotificationsCount from "../../src/api/fetchUnviewedNotificationsCount";
-import { ErrorLevelType } from "../../src/constants/generic";
+import { ApiOperationType, ErrorLevelType } from "../../src/constants/generic";
 
 describe("fetchUnviewedNotificationsCount", () => {
   const token = "1234";
@@ -33,6 +33,7 @@ describe("fetchUnviewedNotificationsCount", () => {
       path: `api/v2/in-app/recipients/${inAppRecipientId}`,
       token,
       errorLevel: ErrorLevelType.ERROR,
+      operation: ApiOperationType.FETCH_COUNT
     });
     expect(response).toEqual({ data, error: null });
   });
@@ -53,6 +54,7 @@ describe("fetchUnviewedNotificationsCount", () => {
       path: `api/v2/in-app/recipients/${inAppRecipientId}`,
       token,
       errorLevel: ErrorLevelType.ERROR,
+      operation: ApiOperationType.FETCH_COUNT
     });
     expect(response).toEqual({ data: null, error });
   });

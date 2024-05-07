@@ -1,6 +1,6 @@
 import * as http from "../../src/services/http";
 import fetchAllNotifications from "../../src/api/fetchAllNotifications";
-import { ErrorLevelType } from "../../src/constants/generic";
+import { ApiOperationType, ErrorLevelType } from "../../src/constants/generic";
 
 describe("fetchAllNotifications", () => {
   const token = "1234";
@@ -49,6 +49,7 @@ describe("fetchAllNotifications", () => {
       token,
       errorLevel: ErrorLevelType.ERROR,
       queryParams: params,
+      operation: ApiOperationType.FETCH_LIST
     });
     expect(response).toEqual({ data: data, error: null });
   });

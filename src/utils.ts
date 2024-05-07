@@ -1,7 +1,8 @@
 import SirenError from "./error";
-import type { SirenErrorType } from "./types";
+import type { SirenErrorType, ActionCallbackType } from "./types";
 
-import { ErrorMap, SirenErrorTypes } from "./constants/generic";
+import type { ApiOperationType} from "./constants/generic";
+import { API_ERROR_MAP, ErrorMap, SirenErrorTypes } from "./constants/generic";
 
 /**
  * Validates and sanitizes session data, calling an error handler if any issues found.
@@ -20,7 +21,8 @@ import { ErrorMap, SirenErrorTypes } from "./constants/generic";
 export function sanitizeSession(
   token: string,
   recipientId: string,
-  onError: (response: SirenErrorType) => void
+  onError: (response: SirenErrorType) => void,
+  actionCallbacks?: ActionCallbackType
 ): {
   data: {
     token: string;
@@ -36,29 +38,30 @@ export function sanitizeSession(
       error: ErrorMap.INVALID_ERROR_FUNCTION.message,
       code: ErrorMap.INVALID_ERROR_FUNCTION.code,
     };
-  } else if (!token || typeof token !== "string") {
+  } else if (!token || typeof token !== "string" || !recipientId || typeof recipientId !== "string") {
     emitSirenError(
       SirenErrorTypes.CONFIG_ERROR,
-      ErrorMap.INVALID_TOKEN.message,
-      ErrorMap.INVALID_TOKEN.code
+      ErrorMap.INVALID_CREDENTIALS.message,
+      ErrorMap.INVALID_CREDENTIALS.code
     );
 
     return {
       data: null,
-      error: ErrorMap.INVALID_TOKEN.message,
-      code: ErrorMap.INVALID_TOKEN.code,
+      error: ErrorMap.INVALID_CREDENTIALS.message,
+      code: ErrorMap.INVALID_CREDENTIALS.code,
     };
-  } else if (!recipientId || typeof recipientId !== "string") {
+  } else if ((actionCallbacks?.onEventReceive && typeof actionCallbacks.onEventReceive !== "function") 
+    || (actionCallbacks?.onStatusChange && typeof actionCallbacks.onStatusChange !== "function")) {
     emitSirenError(
       SirenErrorTypes.CONFIG_ERROR,
-      ErrorMap.INVALID_RECIPIENT_ID.message,
-      ErrorMap.INVALID_RECIPIENT_ID.code
+      ErrorMap.INVALID_CALLBACK_FUNCTION.message,
+      ErrorMap.INVALID_CALLBACK_FUNCTION.code
     );
 
     return {
       data: null,
-      error: ErrorMap.INVALID_RECIPIENT_ID.message,
-      code: ErrorMap.INVALID_RECIPIENT_ID.code,
+      error: ErrorMap.INVALID_CALLBACK_FUNCTION.message,
+      code: ErrorMap.INVALID_CALLBACK_FUNCTION.code,
     };
   } else {
     return {
@@ -102,3 +105,7 @@ export const getStartDate = (date: string): string => {
 
   return currentDateTime.toISOString();
 };
+
+export const generateApiError = (operation?: ApiOperationType): { code: string, message: string } => {
+  return operation ? API_ERROR_MAP[operation] : ErrorMap.GENERIC_API_ERROR;
+}

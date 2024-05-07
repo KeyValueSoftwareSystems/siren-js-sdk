@@ -1,7 +1,7 @@
 import { ErrorMap, SirenErrorTypes } from "../src/constants/generic";
 import * as utils from "../src/utils";
 
-// jest.mock('../src/utils');
+
 describe("Utility Functions", () => {
   describe("sanitizeSession", () => {
     const token = "123455";
@@ -22,13 +22,13 @@ describe("Utility Functions", () => {
 
       expect(mockEmitSirenError).toHaveBeenCalledWith(
         SirenErrorTypes.CONFIG_ERROR,
-        ErrorMap.INVALID_TOKEN.message,
-        ErrorMap.INVALID_TOKEN.code
+        ErrorMap.INVALID_CREDENTIALS.message,
+        ErrorMap.INVALID_CREDENTIALS.code
       );
       expect(result).toEqual({
         data: null,
-        error: ErrorMap.INVALID_TOKEN.message,
-        code: ErrorMap.INVALID_TOKEN.code,
+        error: ErrorMap.INVALID_CREDENTIALS.message,
+        code: ErrorMap.INVALID_CREDENTIALS.code,
       });
     });
     test("should throw error if recipientId is not a string", () => {
@@ -37,13 +37,28 @@ describe("Utility Functions", () => {
 
       expect(mockEmitSirenError).toHaveBeenCalledWith(
         SirenErrorTypes.CONFIG_ERROR,
-        ErrorMap.INVALID_RECIPIENT_ID.message,
-        ErrorMap.INVALID_RECIPIENT_ID.code
+        ErrorMap.INVALID_CREDENTIALS.message,
+        ErrorMap.INVALID_CREDENTIALS.code
       );
       expect(result).toEqual({
         data: null,
-        error: ErrorMap.INVALID_RECIPIENT_ID.message,
-        code: ErrorMap.INVALID_RECIPIENT_ID.code,
+        error: ErrorMap.INVALID_CREDENTIALS.message,
+        code: ErrorMap.INVALID_CREDENTIALS.code,
+      });
+    });
+    test("should throw error if onEventReceive is not a function", () => {
+      const mockEmitSirenError = jest.spyOn(utils, "emitSirenError");
+      const result = utils.sanitizeSession(token, recipientID, onError, { onEventReceive:{} as any });
+
+      expect(mockEmitSirenError).toHaveBeenCalledWith(
+        SirenErrorTypes.CONFIG_ERROR,
+        ErrorMap.INVALID_CALLBACK_FUNCTION.message,
+        ErrorMap.INVALID_CALLBACK_FUNCTION.code
+      );
+      expect(result).toEqual({
+        data: null,
+        error: ErrorMap.INVALID_CALLBACK_FUNCTION.message,
+        code: ErrorMap.INVALID_CALLBACK_FUNCTION.code,
       });
     });
     test("should retrun a data object with token, recipientId, onError if input is valid", () => {
