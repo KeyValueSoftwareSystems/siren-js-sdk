@@ -32,6 +32,8 @@ import type {
   ActionResponse,
   MarkAsViewedResponse,
   UnviewedCountReturnResponse,
+  BulkUpdateParamsType,
+  BulkUpdateApiParams,
 } from "./types";
 
 export class Siren {
@@ -113,9 +115,9 @@ export class Siren {
         res && res.data?.status === VerificationStatus.SUCCESS
           ? VerificationStatus.SUCCESS
           : VerificationStatus.FAILED; // api returns null in failed scenarios
-    if(this.actionCallbacks?.onStatusChange) 
+    if(this.actionCallbacks?.onStatusChange)
       this.actionCallbacks.onStatusChange(this.tokenValidationStatus);
-    
+
     return res;
   }
 
@@ -196,7 +198,7 @@ export class Siren {
 
   /**
    * Stops the real-time data fetching , if active.
-   * 
+   *
    * @param {EventType} eventType - For identifying the event type. This can be either `NOTIFICATIONS` or `UNVIEWED_COUNT`.
    */
   stopRealTimeFetch(eventType: EventType): void {
@@ -243,20 +245,30 @@ export class Siren {
    *   - An `ActionResponse` object on success, contains "SUCCESS" as data.
    */
 
-  async markAsReadByDate(
-    startDate: string
-  ): Promise<ActionResponse | null> {
+  async markAsReadByDate({
+    startDate,
+    isRead,
+  }: BulkUpdateParamsType): Promise<ActionResponse | null> {
     const hasPermission = this.authorizeUserAction();
 
     if (!hasPermission) return this.getErrorForUnauthorizedAction();
     let response;
 
-    if (startDate)
-      response = await notificationsBulkUpdates(this.token, this.recipientId, {
+    if (startDate) {
+      const params: BulkUpdateApiParams = {
         until: startDate,
         operation: BulkUpdateType.MARK_AS_READ,
-      });
-    else response = this.emitMissingParameterError();
+      };
+
+      if (isRead !== undefined) params.isRead = isRead;
+      response = await notificationsBulkUpdates(
+        this.token,
+        this.recipientId,
+        params
+      );
+    } else {
+      response = this.emitMissingParameterError();
+    }
 
     return response;
   }
@@ -291,21 +303,32 @@ export class Siren {
    * @returns {Promise<ActionResponse>}
    *   - An `ActionResponse` object on success, containing details about the operation.
    */
-  async deleteByDate(
-    startDate: string
-  ): Promise<ActionResponse | null> {
+  async deleteByDate({
+    startDate,
+    isRead,
+  }: BulkUpdateParamsType): Promise<ActionResponse | null> {
     const hasPermission = this.authorizeUserAction();
 
     if (!hasPermission) return this.getErrorForUnauthorizedAction();
     let response;
 
-    if (startDate)
-      response = await notificationsBulkUpdates(this.token, this.recipientId, {
+    if (startDate) {
+      const params: BulkUpdateApiParams = {
         until: startDate,
         operation: BulkUpdateType.MARK_AS_DELETED,
-      });
-    else response = this.emitMissingParameterError();
+      };
 
+      if (isRead !== undefined) params.isRead = isRead;
+      response = await notificationsBulkUpdates(
+        this.token,
+        this.recipientId,
+        params
+      );
+    } else {
+
+      response = this.emitMissingParameterError();
+    }
+    
     return response;
   }
 

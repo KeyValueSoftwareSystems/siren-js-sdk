@@ -338,9 +338,9 @@ describe("Siren Class", () => {
         .mockImplementation(() =>
           Promise.resolve({ data: Response, error: null })
         );
-      const res = await sirenInstance.markAsReadByDate(
-        "2024-02-24T05:47:38.519+00:00"
-      );
+      const res = await sirenInstance.markAsReadByDate({
+        startDate: "2024-02-24T05:47:38.519+00:00"
+      });
 
       expect(mockApi).toHaveBeenCalledTimes(1);
       expect(mockApi).toHaveBeenCalledWith(
@@ -365,9 +365,9 @@ describe("Siren Class", () => {
             error: ApiError,
           })
         );
-      const res = await sirenInstance.markAsReadByDate(
-        "2024-02-24T05:47:38.519+00:00"
-      );
+      const res = await sirenInstance.markAsReadByDate({
+        startDate: "2024-02-24T05:47:38.519+00:00"
+      });
 
       expect(mockApi).toHaveBeenCalledWith(
         constructorProps.token,
@@ -468,9 +468,9 @@ describe("Siren Class", () => {
         .mockImplementation(() =>
           Promise.resolve({ data: Response, error: null })
         );
-      const res = await sirenInstance.deleteByDate(
-        "2024-02-24T05:47:38.519+00:00"
-      );
+      const res = await sirenInstance.deleteByDate({
+        startDate: "2024-02-24T05:47:38.519+00:00"
+      });
 
       expect(mockApi).toHaveBeenCalledTimes(1);
       expect(mockApi).toHaveBeenCalledWith(
@@ -495,9 +495,9 @@ describe("Siren Class", () => {
             error: ApiError,
           })
         );
-      const res = await sirenInstance.deleteByDate(
-        "2024-02-24T05:47:38.519+00:00"
-      );
+      const res = await sirenInstance.deleteByDate({
+        startDate: "2024-02-24T05:47:38.519+00:00"
+      });
 
       expect(mockApi).toHaveBeenCalledWith(
         constructorProps.token,
