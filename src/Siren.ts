@@ -245,9 +245,8 @@ export class Siren {
    *   - An `ActionResponse` object on success, contains "SUCCESS" as data.
    */
 
-  async markAsReadByDate({
-    startDate,
-  }: BulkUpdateParamsType): Promise<ActionResponse | null> {
+  async markAsReadByDate(params: BulkUpdateParamsType): Promise<ActionResponse | null> {
+    const { startDate } = params || {};
     const hasPermission = this.authorizeUserAction();
 
     if (!hasPermission) return this.getErrorForUnauthorizedAction();
@@ -301,10 +300,8 @@ export class Siren {
    * @returns {Promise<ActionResponse>}
    *   - An `ActionResponse` object on success, containing details about the operation.
    */
-  async deleteByDate({
-    startDate,
-    isRead,
-  }: BulkUpdateParamsType): Promise<ActionResponse | null> {
+  async deleteByDate(params: BulkUpdateParamsType): Promise<ActionResponse | null> {
+    const { startDate, isRead } = params || {};
     const hasPermission = this.authorizeUserAction();
 
     if (!hasPermission) return this.getErrorForUnauthorizedAction();
