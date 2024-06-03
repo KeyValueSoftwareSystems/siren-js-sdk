@@ -275,7 +275,7 @@ await sirenInstance.markAsReadById("your-notification-id");
 ### 7. markAsReadByDate
 
 This method marks the notifications as read till the given date.<br />
-It accepts a param object as an argument with keys startDate (ISO date string), isRead(boolean).
+It accepts a param object as an argument with keys startDate (ISO date string) and category(string).
 
 ```bash
 await sirenInstance.markAsReadByDate({startDate: "2011-10-05T14:48:00.000Z"});
@@ -292,7 +292,7 @@ await sirenInstance.deleteById("your-notification-id");
 ### 9. deleteByDate
 
 This method deletes the notifications till the given date.<br />
-It accepts a param object as an argument with keys startDate (ISO date string), isRead(boolean).
+It accepts a param object as an argument with keys startDate (ISO date string), isRead(boolean) and category(string).
 
 ```bash
 await sirenInstance.deleteByDate({startDate: "2011-10-05T14:48:00.000Z"});
