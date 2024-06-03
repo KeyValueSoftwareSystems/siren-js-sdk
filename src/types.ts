@@ -128,6 +128,11 @@ export type FetchNotificationsParamsType = {
    * Option for sorting notifications
    */
   sort?: "createdAt" | "updatedAt";
+
+  /**
+   * Option for filtering based on category
+   */
+  category?: string;
 };
 
 /**
