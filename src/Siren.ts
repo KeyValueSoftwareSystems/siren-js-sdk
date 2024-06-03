@@ -247,7 +247,6 @@ export class Siren {
 
   async markAsReadByDate({
     startDate,
-    isRead,
   }: BulkUpdateParamsType): Promise<ActionResponse | null> {
     const hasPermission = this.authorizeUserAction();
 
@@ -260,7 +259,6 @@ export class Siren {
         operation: BulkUpdateType.MARK_AS_READ,
       };
 
-      if (isRead !== undefined) params.isRead = isRead;
       response = await notificationsBulkUpdates(
         this.token,
         this.recipientId,
