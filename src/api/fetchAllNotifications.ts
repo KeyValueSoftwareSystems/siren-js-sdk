@@ -1,9 +1,6 @@
-import { ApiOperationType, ErrorLevelType } from "../constants/generic";
-import { httpGet } from "../services/http";
-import type {
-  FetchNotificationsParamsType,
-  NotificationsApiResponse,
-} from "../types";
+import { ApiOperationType, ErrorLevelType } from '../constants/generic';
+import { httpGet } from '../services/http';
+import type { FetchNotificationsParamsType, NotificationsApiResponse } from '../types';
 
 const fetchAllNotifications = (
   token: string,

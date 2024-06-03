@@ -1,56 +1,56 @@
-import * as http from "../../src/services/http";
-import markAsReadById from "../../src/api/markAsReadById";
-import { ApiOperationType, ErrorLevelType } from "../../src/constants/generic";
+import * as http from '../../src/services/http';
+import markAsReadById from '../../src/api/markAsReadById';
+import { ApiOperationType, ErrorLevelType } from '../../src/constants/generic';
 
-describe("markAsReadById", () => {
-  const token = "1234";
-  const inAppRecipientId = "1234";
+describe('markAsReadById', () => {
+  const token = '1234';
+  const inAppRecipientId = '1234';
 
-  it("should call httpPatch with the correct parameters and return the response", async () => {
+  it('should call httpPatch with the correct parameters and return the response', async () => {
     const data = {
-      id: "1",
-      createdAt: "2024-02-24T05:47:38.519+00:00",
-      updatedAt: "2024-02-24T05:47:38.519+00:00",
+      id: '1',
+      createdAt: '2024-02-24T05:47:38.519+00:00',
+      updatedAt: '2024-02-24T05:47:38.519+00:00',
       deletedAt: null,
-      createdBy: "0a6f719d-1de1-4383-ada4-fdcf725bacb9",
-      updatedBy: "0a6f719d-1de1-4383-ada4-fdcf725bacb9",
+      createdBy: '0a6f719d-1de1-4383-ada4-fdcf725bacb9',
+      updatedBy: '0a6f719d-1de1-4383-ada4-fdcf725bacb9',
       deletedBy: null,
-      projectEnvironmentId: "d3cb08e5-70e5-403d-8919-d9b779019ad4",
+      projectEnvironmentId: 'd3cb08e5-70e5-403d-8919-d9b779019ad4',
       message: {
-        channel: "IN_APP",
-        header: "NEW POST",
-        subHeader: "Test,Someone tagged you in a post",
+        channel: 'IN_APP',
+        header: 'NEW POST',
+        subHeader: 'Test,Someone tagged you in a post',
         body: "hey Get ready for our new 'app test challenge' challenge starting on November 27. Join us to move towards better health",
         actionUrl:
-          "https://cdn5.vectorstock.com/i/1000x1000/92/89/hipster-avatar-image-vector-19639289.jpg",
+          'https://cdn5.vectorstock.com/i/1000x1000/92/89/hipster-avatar-image-vector-19639289.jpg',
         avatar: {
           imageUrl:
-            "https://cdn5.vectorstock.com/i/1000x1000/92/89/hipster-avatar-image-vector-19639289.jpg",
-          actionUrl: null,
+            'https://cdn5.vectorstock.com/i/1000x1000/92/89/hipster-avatar-image-vector-19639289.jpg',
+          actionUrl: null
         },
-        additionalData: "",
+        additionalData: ''
       },
       inAppRecipient: {
-        id: "6018ebd1-683c-4397-a903-5ce9ea94bcd7",
-        createdAt: "2024-02-05T05:43:35.533+00:00",
-        updatedAt: "2024-02-23T13:08:55.252+00:00",
+        id: '6018ebd1-683c-4397-a903-5ce9ea94bcd7',
+        createdAt: '2024-02-05T05:43:35.533+00:00',
+        updatedAt: '2024-02-23T13:08:55.252+00:00',
         deletedAt: null,
-        createdBy: "0a6f719d-1de1-4383-ada4-fdcf725bacb9",
-        updatedBy: "0a6f719d-1de1-4383-ada4-fdcf725bacb9",
+        createdBy: '0a6f719d-1de1-4383-ada4-fdcf725bacb9',
+        updatedBy: '0a6f719d-1de1-4383-ada4-fdcf725bacb9',
         deletedBy: null,
-        projectEnvironmentId: "d3cb08e5-70e5-403d-8919-d9b779019ad4",
-        referenceId: "ae0ee4af-f21c-4d3f-abfc-7e42dc0642c0",
-        providerIntegrationId: "f46e8256-4b81-4bc6-91c8-b3cf5b980e0b",
-        lastOpenedAt: "2024-02-23T13:08:55.186Z",
+        projectEnvironmentId: 'd3cb08e5-70e5-403d-8919-d9b779019ad4',
+        referenceId: 'ae0ee4af-f21c-4d3f-abfc-7e42dc0642c0',
+        providerIntegrationId: 'f46e8256-4b81-4bc6-91c8-b3cf5b980e0b',
+        lastOpenedAt: '2024-02-23T13:08:55.186Z'
       },
       isRead: true,
       isDelivered: false,
-      requestId: "9bb75694-af0a-4a8f-92a4-21d7e7a64ade",
+      requestId: '9bb75694-af0a-4a8f-92a4-21d7e7a64ade'
     };
 
-    jest.spyOn(http, "httpPatch").mockResolvedValueOnce({ data, error: null });
+    jest.spyOn(http, 'httpPatch').mockResolvedValueOnce({ data, error: null });
 
-    const response = await markAsReadById(token, inAppRecipientId, "1");
+    const response = await markAsReadById(token, inAppRecipientId, '1');
 
     expect(http.httpPatch).toHaveBeenCalledWith(
       {
@@ -61,20 +61,20 @@ describe("markAsReadById", () => {
       },
       {
         isRead: true,
-        isDelivered: false,
+        isDelivered: false
       }
     );
     expect(response).toEqual({ data, error: null });
   });
 
-  it("should return an error if httpPatch returns an error object", async () => {
-    const error = { Type: "ERROR", Message: "Api error", Code: "API_ERROR" };
+  it('should return an error if httpPatch returns an error object', async () => {
+    const error = { Type: 'ERROR', Message: 'Api error', Code: 'API_ERROR' };
 
-    jest.spyOn(http, "httpPatch").mockResolvedValueOnce({
+    jest.spyOn(http, 'httpPatch').mockResolvedValueOnce({
       data: null,
-      error,
+      error
     });
-    const response = await markAsReadById(token, inAppRecipientId, "1");
+    const response = await markAsReadById(token, inAppRecipientId, '1');
 
     expect(http.httpPatch).toHaveBeenCalledWith(
       {
@@ -85,7 +85,7 @@ describe("markAsReadById", () => {
       },
       {
         isRead: true,
-        isDelivered: false,
+        isDelivered: false
       }
     );
     expect(response).toEqual({ data: null, error });

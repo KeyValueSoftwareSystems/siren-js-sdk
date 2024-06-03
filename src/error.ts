@@ -1,13 +1,9 @@
-import { SirenErrorTypes } from "./constants/generic";
+import { SirenErrorTypes } from './constants/generic';
 class SirenError extends Error {
   code: string;
   errorObject: { Type: string; Code: string; Message: string };
 
-  constructor(
-    type: keyof typeof SirenErrorTypes,
-    message: string,
-    code: string
-  ) {
+  constructor(type: keyof typeof SirenErrorTypes, message: string, code: string) {
     super(message);
 
     this.name = SirenErrorTypes[type];
@@ -15,7 +11,7 @@ class SirenError extends Error {
     this.errorObject = {
       Type: this.name,
       Code: this.code,
-      Message: this.message,
+      Message: this.message
     };
 
     console.error(this.errorObject);

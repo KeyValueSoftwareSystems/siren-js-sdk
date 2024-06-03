@@ -1,8 +1,8 @@
-import SirenError from "./error";
-import type { SirenErrorType, ActionCallbackType } from "./types";
+import SirenError from './error';
+import type { SirenErrorType, ActionCallbackType } from './types';
 
-import type { ApiOperationType} from "./constants/generic";
-import { API_ERROR_MAP, ErrorMap, SirenErrorTypes } from "./constants/generic";
+import type { ApiOperationType } from './constants/generic';
+import { API_ERROR_MAP, ErrorMap, SirenErrorTypes } from './constants/generic';
 
 /**
  * Validates and sanitizes session data, calling an error handler if any issues found.
@@ -32,13 +32,18 @@ export function sanitizeSession(
   error: string | null;
   code: string | null;
 } {
-  if (!onError || typeof onError !== "function") {
+  if (!onError || typeof onError !== 'function') {
     return {
       data: null,
       error: ErrorMap.INVALID_ERROR_FUNCTION.message,
-      code: ErrorMap.INVALID_ERROR_FUNCTION.code,
+      code: ErrorMap.INVALID_ERROR_FUNCTION.code
     };
-  } else if (!token || typeof token !== "string" || !recipientId || typeof recipientId !== "string") {
+  } else if (
+    !token ||
+    typeof token !== 'string' ||
+    !recipientId ||
+    typeof recipientId !== 'string'
+  ) {
     emitSirenError(
       SirenErrorTypes.CONFIG_ERROR,
       ErrorMap.INVALID_CREDENTIALS.message,
@@ -48,10 +53,12 @@ export function sanitizeSession(
     return {
       data: null,
       error: ErrorMap.INVALID_CREDENTIALS.message,
-      code: ErrorMap.INVALID_CREDENTIALS.code,
+      code: ErrorMap.INVALID_CREDENTIALS.code
     };
-  } else if ((actionCallbacks?.onEventReceive && typeof actionCallbacks.onEventReceive !== "function") 
-    || (actionCallbacks?.onStatusChange && typeof actionCallbacks.onStatusChange !== "function")) {
+  } else if (
+    (actionCallbacks?.onEventReceive && typeof actionCallbacks.onEventReceive !== 'function') ||
+    (actionCallbacks?.onStatusChange && typeof actionCallbacks.onStatusChange !== 'function')
+  ) {
     emitSirenError(
       SirenErrorTypes.CONFIG_ERROR,
       ErrorMap.INVALID_CALLBACK_FUNCTION.message,
@@ -61,17 +68,17 @@ export function sanitizeSession(
     return {
       data: null,
       error: ErrorMap.INVALID_CALLBACK_FUNCTION.message,
-      code: ErrorMap.INVALID_CALLBACK_FUNCTION.code,
+      code: ErrorMap.INVALID_CALLBACK_FUNCTION.code
     };
   } else {
     return {
       data: {
         token,
         recipientId,
-        onError,
+        onError
       },
       error: null,
-      code: null,
+      code: null
     };
   }
 }
@@ -106,6 +113,8 @@ export const getStartDate = (date: string): string => {
   return currentDateTime.toISOString();
 };
 
-export const generateApiError = (operation?: ApiOperationType): { code: string, message: string } => {
+export const generateApiError = (
+  operation?: ApiOperationType
+): { code: string; message: string } => {
   return operation ? API_ERROR_MAP[operation] : ErrorMap.GENERIC_API_ERROR;
-}
+};
