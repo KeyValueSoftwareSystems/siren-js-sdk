@@ -279,6 +279,7 @@ export type UnviewedCountReturnResponse = {
 export type BulkUpdateParamsType = {
   startDate: string;
   isRead?: boolean;
+  category?: string;
 };
 
 /**
@@ -289,4 +290,5 @@ export type BulkUpdateApiParams = {
   until: string;
   isRead?: boolean;
   operation: BulkUpdateType;
+  category?: string;
 };
