@@ -1,10 +1,10 @@
-import { ApiOperationType, BulkUpdateType, ErrorLevelType } from "../constants/generic";
-import { httpPost } from "../services/http";
-import type { ActionResponse } from "../types";
+import { ApiOperationType, BulkUpdateType, ErrorLevelType } from '../constants/generic';
+import { httpPost } from '../services/http';
+import type { ActionResponse } from '../types';
 
 const operations = {
   [BulkUpdateType.MARK_AS_READ]: ApiOperationType.BULK_READ,
-  [BulkUpdateType.MARK_AS_DELETED]: ApiOperationType.BULK_DELETE,
+  [BulkUpdateType.MARK_AS_DELETED]: ApiOperationType.BULK_DELETE
 };
 
 const notificationsBulkUpdates = (
@@ -23,7 +23,7 @@ const notificationsBulkUpdates = (
       path,
       token,
       errorLevel: ErrorLevelType.ERROR,
-      operation: operations[data.operation ?? BulkUpdateType.MARK_AS_READ],
+      operation: operations[data.operation ?? BulkUpdateType.MARK_AS_READ]
     },
     data
   );

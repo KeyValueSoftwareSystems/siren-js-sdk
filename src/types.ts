@@ -14,12 +14,12 @@ export interface NotificationsApiResponse {
   error?: SirenErrorType | null;
   meta?: {
     currentPage: string;
-    first:string;
+    first: string;
     last: string;
     pageSize: string;
     totalElements: string;
-    totalPages: string
-  } | null
+    totalPages: string;
+  } | null;
 }
 
 /**
@@ -102,7 +102,7 @@ export type HttpOptions = {
   operation?: ApiOperationType;
 };
 
-export type ErrorLevel = "silent" | "info" | "warn" | "error" | "fatal";
+export type ErrorLevel = 'silent' | 'info' | 'warn' | 'error' | 'fatal';
 
 /**
  * An interface defining the structure of query parameters used for fetching notifications.
@@ -154,8 +154,11 @@ export type InitConfigType = {
  * Defining the structure of callback functions for handling different notification-related events.
  */
 export type ActionCallbackType = {
-  onEventReceive?: (response: NotificationsApiResponse | UnviewedCountApiResponse, eventType: EventType) => void;
-  onStatusChange?: (status: VerificationStatus) => void
+  onEventReceive?: (
+    response: NotificationsApiResponse | UnviewedCountApiResponse,
+    eventType: EventType
+  ) => void;
+  onStatusChange?: (status: VerificationStatus) => void;
 };
 
 /**
@@ -252,7 +255,7 @@ export type NotificationDetails = {
  * Defining the structure of the response object for marking a notification as viewed.
  */
 export type MarkAsViewedResponse = {
-  data?: Omit<UnViewedCountApiResponse, "totalUnviewed"> | null;
+  data?: Omit<UnViewedCountApiResponse, 'totalUnviewed'> | null;
   error?: SirenErrorType | null;
 };
 

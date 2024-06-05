@@ -1,16 +1,16 @@
-import * as http from "../../src/services/http";
-import verifyToken from "../../src/api/verifyToken";
-import { ApiOperationType, ErrorLevelType } from "../../src/constants/generic";
+import * as http from '../../src/services/http';
+import verifyToken from '../../src/api/verifyToken';
+import { ApiOperationType, ErrorLevelType } from '../../src/constants/generic';
 
-describe("verifyToken", () => {
-  const token = "1234";
-  const inAppRecipientId = "1234";
+describe('verifyToken', () => {
+  const token = '1234';
+  const inAppRecipientId = '1234';
   const onError = () => {};
 
-  it("should call httpGet with the correct parameters and return the response", async () => {
-    const data = { status: "SUCCESS" };
+  it('should call httpGet with the correct parameters and return the response', async () => {
+    const data = { status: 'SUCCESS' };
 
-    jest.spyOn(http, "httpGet").mockResolvedValueOnce({ data, error: null });
+    jest.spyOn(http, 'httpGet').mockResolvedValueOnce({ data, error: null });
 
     const response = await verifyToken(token, inAppRecipientId, onError);
 
@@ -24,16 +24,16 @@ describe("verifyToken", () => {
     expect(response).toEqual({ data, error: null });
   });
 
-  it("should return an error if httpGet returns an error object", async () => {
+  it('should return an error if httpGet returns an error object', async () => {
     const error = {
-      Type: "ERROR",
-      Message: "Token verification failed",
-      Code: "AUTHENTICATION_FAILED",
+      Type: 'ERROR',
+      Message: 'Token verification failed',
+      Code: 'AUTHENTICATION_FAILED'
     };
 
-    jest.spyOn(http, "httpGet").mockResolvedValueOnce({
+    jest.spyOn(http, 'httpGet').mockResolvedValueOnce({
       data: null,
-      error,
+      error
     });
     const response = await verifyToken(token, inAppRecipientId, onError);
 

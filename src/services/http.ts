@@ -1,14 +1,14 @@
-import fetch from "./fetch";
-import SirenError from "../error";
+import fetch from './fetch';
+import SirenError from '../error';
 import {
   API_DOMAIN,
   ErrorLevelType,
   HttpMethodOptions,
-  SirenErrorTypes,
-} from "../constants/generic";
-import { type HttpOptions, type ErrorLevel } from "../types";
-import type { ErrorCallbackType, SirenErrorType } from "../types";
-import { generateApiError } from "../utils";
+  SirenErrorTypes
+} from '../constants/generic';
+import { type HttpOptions, type ErrorLevel } from '../types';
+import type { ErrorCallbackType, SirenErrorType } from '../types';
+import { generateApiError } from '../utils';
 
 export function http(
   options: HttpOptions,
@@ -27,26 +27,25 @@ export function http(
 
   const request: RequestInit = {
     method,
-    mode: "cors",
-    cache: "default",
-    credentials: "same-origin",
+    mode: 'cors',
+    cache: 'default',
+    credentials: 'same-origin',
     headers: {
-      Accept: "application/json, text/plain, */*",
+      Accept: 'application/json, text/plain, */*',
       Authorization: `Bearer ${token}`,
-      "Content-Type":
+      'Content-Type':
         method === HttpMethodOptions.POST || method === HttpMethodOptions.PATCH
-          ? "application/json"
-          : "text/plain",
-      "Access-Control-Allow-Origin": "*",
-      ...headers,
+          ? 'application/json'
+          : 'text/plain',
+      'Access-Control-Allow-Origin': '*',
+      ...headers
     },
-    redirect: "follow",
-    referrerPolicy: "no-referrer-when-downgrade",
+    redirect: 'follow',
+    referrerPolicy: 'no-referrer-when-downgrade',
     ...(data &&
-      (method === HttpMethodOptions.POST ||
-        method === HttpMethodOptions.PATCH) && {
-      body: JSON.stringify(data),
-    }),
+      (method === HttpMethodOptions.POST || method === HttpMethodOptions.PATCH) && {
+      body: JSON.stringify(data)
+    })
   };
 
   const url = `${API_DOMAIN}${path}`;
@@ -69,12 +68,7 @@ export function http(
     })
     .catch(() => {
       const { code, message } = generateApiError(operation);
-      const error = handleFetchError(
-        options.errorMessage || message,
-        errorLevel,
-        code,
-        onError
-      );
+      const error = handleFetchError(options.errorMessage || message, errorLevel, code, onError);
 
       return { data: null, error };
     });
@@ -96,11 +90,7 @@ export function handleFetchError(
       return null;
     }
     case ErrorLevelType.ERROR: {
-      const error = new SirenError(
-        SirenErrorTypes.ERROR,
-        message,
-        code
-      ).getError();
+      const error = new SirenError(SirenErrorTypes.ERROR, message, code).getError();
 
       if (onError) onError(error);
 
