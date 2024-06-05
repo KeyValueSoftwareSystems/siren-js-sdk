@@ -321,9 +321,13 @@ describe('Siren Class', () => {
 
     it('should call api with correct arguments and return success', async () => {
       mockApi = jest
-        .spyOn(Apis, 'notificationsBulkUpdates')
-        .mockImplementation(() => Promise.resolve({ data: Response, error: null }));
-      const res = await sirenInstance.markAsReadByDate('2024-02-24T05:47:38.519+00:00');
+        .spyOn(Apis, "notificationsBulkUpdates")
+        .mockImplementation(() =>
+          Promise.resolve({ data: Response, error: null })
+        );
+      const res = await sirenInstance.markAsReadByDate({
+        startDate: "2024-02-24T05:47:38.519+00:00"
+      });
 
       expect(mockApi).toHaveBeenCalledTimes(1);
       expect(mockApi).toHaveBeenCalledWith(constructorProps.token, constructorProps.recipientId, {
@@ -335,14 +339,18 @@ describe('Siren Class', () => {
         error: null
       });
     });
-    it('should call api with incorrect arguments and return error', async () => {
-      mockApi = jest.spyOn(Apis, 'notificationsBulkUpdates').mockImplementation(() =>
-        Promise.resolve({
-          data: null,
-          error: ApiError
-        })
-      );
-      const res = await sirenInstance.markAsReadByDate('2024-02-24T05:47:38.519+00:00');
+    it("should call api with incorrect arguments and return error", async () => {
+      mockApi = jest
+        .spyOn(Apis, "notificationsBulkUpdates")
+        .mockImplementation(() =>
+          Promise.resolve({
+            data: null,
+            error: ApiError,
+          })
+        );
+      const res = await sirenInstance.markAsReadByDate({
+        startDate: "2024-02-24T05:47:38.519+00:00"
+      });
 
       expect(mockApi).toHaveBeenCalledWith(constructorProps.token, constructorProps.recipientId, {
         until: '2024-02-24T05:47:38.519+00:00',
@@ -429,9 +437,13 @@ describe('Siren Class', () => {
 
     it('should call api with correct arguments and return success', async () => {
       mockApi = jest
-        .spyOn(Apis, 'notificationsBulkUpdates')
-        .mockImplementation(() => Promise.resolve({ data: Response, error: null }));
-      const res = await sirenInstance.deleteByDate('2024-02-24T05:47:38.519+00:00');
+        .spyOn(Apis, "notificationsBulkUpdates")
+        .mockImplementation(() =>
+          Promise.resolve({ data: Response, error: null })
+        );
+      const res = await sirenInstance.deleteByDate({
+        startDate: "2024-02-24T05:47:38.519+00:00"
+      });
 
       expect(mockApi).toHaveBeenCalledTimes(1);
       expect(mockApi).toHaveBeenCalledWith(constructorProps.token, constructorProps.recipientId, {
@@ -443,14 +455,18 @@ describe('Siren Class', () => {
         error: null
       });
     });
-    it('should call api with incorrect arguments and return error', async () => {
-      mockApi = jest.spyOn(Apis, 'notificationsBulkUpdates').mockImplementation(() =>
-        Promise.resolve({
-          data: null,
-          error: ApiError
-        })
-      );
-      const res = await sirenInstance.deleteByDate('2024-02-24T05:47:38.519+00:00');
+    it("should call api with incorrect arguments and return error", async () => {
+      mockApi = jest
+        .spyOn(Apis, "notificationsBulkUpdates")
+        .mockImplementation(() =>
+          Promise.resolve({
+            data: null,
+            error: ApiError,
+          })
+        );
+      const res = await sirenInstance.deleteByDate({
+        startDate: "2024-02-24T05:47:38.519+00:00"
+      });
 
       expect(mockApi).toHaveBeenCalledWith(constructorProps.token, constructorProps.recipientId, {
         until: '2024-02-24T05:47:38.519+00:00',

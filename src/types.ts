@@ -1,5 +1,10 @@
-import 'promise-polyfill/src/polyfill';
-import type { VerificationStatus, EventType, ApiOperationType } from './constants/generic';
+import "promise-polyfill/src/polyfill";
+import type {
+  VerificationStatus,
+  EventType,
+  ApiOperationType,
+  BulkUpdateType
+} from "./constants/generic";
 
 /**
  * An interface representing the response structure of the Notifications API.
@@ -268,4 +273,25 @@ export type NotificationDataResponse = {
 export type UnviewedCountReturnResponse = {
   data?: { unviewedCount: number } | null;
   error?: SirenErrorType | null;
+};
+
+/**
+ * Defining the structure of the input param from user calling bulk update functions.
+ */
+
+export type BulkUpdateParamsType = {
+  startDate: string;
+  isRead?: boolean;
+  category?: string;
+};
+
+/**
+ * Defining the structure of input param from user while calling bulk update api.
+ */
+
+export type BulkUpdateApiParams = {
+  until: string;
+  isRead?: boolean;
+  operation: BulkUpdateType;
+  category?: string;
 };

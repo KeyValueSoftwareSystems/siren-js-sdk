@@ -10,7 +10,11 @@ const operations = {
 const notificationsBulkUpdates = (
   token: string,
   inAppRecipientId: string,
-  data: { until: string; operation: BulkUpdateType }
+  data: {
+    until: string;
+    isRead?: boolean;
+    operation: BulkUpdateType;
+  }
 ): Promise<ActionResponse> => {
   const path = `api/v2/in-app/recipients/${inAppRecipientId}/notifications/bulk-update`;
 
