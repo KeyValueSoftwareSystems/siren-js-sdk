@@ -124,7 +124,7 @@
 
     async function markAllAsRead() {
       if (sirenWeb) {
-       const res= await sirenWeb.markAsReadByDate(new Date().toISOString());
+       const res= await sirenWeb.markAsReadByDate({startDate: new Date().toISOString()});
        document.getElementById("output").innerHTML = 'Mark All as Read ' + JSON.stringify(res, null, 2);
        console.log('markAllNotificationsAsRead', res);
       }
@@ -140,7 +140,7 @@
 
     async function clearAll() {
       if (sirenWeb) {
-       const res = await sirenWeb.deleteByDate(new Date().toISOString());
+       const res = await sirenWeb.deleteByDate({startDate: Date().toISOString(), isRead: true});
        document.getElementById("output").innerHTML = 'Delete All Notification ' + JSON.stringify(res, null, 2);
        console.log('clearAllNotifications', res);
       }
