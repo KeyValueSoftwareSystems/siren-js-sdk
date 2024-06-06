@@ -229,7 +229,7 @@ export class Siren {
    */
 
   async markAsReadByDate(params: BulkUpdateParamsType): Promise<ActionResponse | null> {
-    const { startDate, category } = params || {};
+    const { startDate, category, isRead } = params || {};
     const hasPermission = this.authorizeUserAction();
 
     if (!hasPermission) return this.getErrorForUnauthorizedAction();
@@ -239,9 +239,9 @@ export class Siren {
       const params: BulkUpdateApiParams = {
         until: startDate,
         operation: BulkUpdateType.MARK_AS_READ,
+        ...(category !== undefined && { category }),
+        ...(isRead !== undefined && { isRead }),
       };
-
-      if(category) params.category = category;
 
       response = await notificationsBulkUpdates(
         this.token,
@@ -295,10 +295,10 @@ export class Siren {
       const params: BulkUpdateApiParams = {
         until: startDate,
         operation: BulkUpdateType.MARK_AS_DELETED,
+        ...(category !== undefined && { category }),
+        ...(isRead !== undefined && { isRead }),
       };
 
-      if (isRead !== undefined) params.isRead = isRead;
-      if(category) params.category = category;
       response = await notificationsBulkUpdates(
         this.token,
         this.recipientId,
