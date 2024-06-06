@@ -20,12 +20,11 @@ const notificationsBulkUpdates = (
 ): Promise<ActionResponse> => {
   let path = `api/v2/in-app/recipients/${inAppRecipientId}/notifications/bulk-update`;
 
-  if (category != null) {
+  if (category != null) 
     path = `${path}?category=${category}`;
-  }
-  if (isRead != null) {
+  
+  if (isRead != null) 
     path = path.includes('?') ? `${path}&isRead=${isRead}` : `${path}?isRead=${isRead}`;
-  }
   
   const resp: Promise<ActionResponse> = httpPost(
     {
