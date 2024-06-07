@@ -241,11 +241,14 @@ export class Siren {
         operation: BulkUpdateType.MARK_AS_READ,
       };
 
+      if (category !== undefined) 
+        params.category = category;
+      
+
       response = await notificationsBulkUpdates(
         this.token,
         this.recipientId,
         params,
-        category
       );
     } else {
       response = this.emitMissingParameterError();
@@ -296,12 +299,17 @@ export class Siren {
         operation: BulkUpdateType.MARK_AS_DELETED,
       };
 
+      if (category !== undefined) 
+        params.category = category;
+      
+      if (isRead !== undefined) 
+        params.isRead = isRead;
+      
+
       response = await notificationsBulkUpdates(
         this.token,
         this.recipientId,
-        params,
-        category,
-        isRead
+        params
       );
     } else {
 

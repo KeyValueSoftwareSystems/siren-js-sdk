@@ -13,11 +13,13 @@ const notificationsBulkUpdates = (
   data: {
     until: string;
     operation: BulkUpdateType;
-  },
-  category?: string,
-  isRead?: boolean
+    category?: string,
+    isRead?: boolean
+  }
 ): Promise<ActionResponse> => {
   let path = `api/v2/in-app/recipients/${inAppRecipientId}/notifications/bulk-update`;
+
+  const { category, isRead, ...filteredData } = data;
 
   if (category) 
     path = `${path}?category=${category}`;
@@ -32,7 +34,7 @@ const notificationsBulkUpdates = (
       errorLevel: ErrorLevelType.ERROR,
       operation: operations[data.operation ?? BulkUpdateType.MARK_AS_READ]
     },
-    data
+    filteredData
   );
 
   return resp;
