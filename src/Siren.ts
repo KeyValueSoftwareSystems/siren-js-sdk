@@ -297,11 +297,9 @@ export class Siren {
         operation: BulkUpdateType.MARK_AS_DELETED,
       };
 
+      if (isRead !== undefined) params.isRead = isRead;
       if(category) params.category = category;
       
-      if (isRead !== undefined) params.isRead = isRead;
-      
-
       response = await notificationsBulkUpdates(
         this.token,
         this.recipientId,
