@@ -242,7 +242,7 @@ export class Siren {
       };
 
       if(category) params.category = category;
-
+      
       response = await notificationsBulkUpdates(
         this.token,
         this.recipientId,
@@ -299,6 +299,7 @@ export class Siren {
 
       if (isRead !== undefined) params.isRead = isRead;
       if(category) params.category = category;
+      
       response = await notificationsBulkUpdates(
         this.token,
         this.recipientId,
