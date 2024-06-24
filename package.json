@@ -1,6 +1,6 @@
 {
   "name": "@sirenapp/js-sdk",
-  "version": "0.0.1",
+  "version": "1.2.0",
   "description": "JavaScript middleware designed to streamline interaction for managing and displaying in-app notifications seamlessly",
   "main": "dist/umd/siren-js-umd-sdk.js",
   "module": "dist/esm/siren-js-esm-sdk.js",
