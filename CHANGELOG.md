@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.2.1] - 2024-06-24
+
+### Fixed
+
+- Handle `isRead` parameter correctly in notifications bulk update
+
 ## [1.2.0] - 2024-06-24
 
 ### Changed
