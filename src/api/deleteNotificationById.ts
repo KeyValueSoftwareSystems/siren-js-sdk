@@ -1,6 +1,6 @@
-import { ApiOperationType, ErrorLevelType } from "../constants/generic";
-import { httpDelete } from "../services/http";
-import type { ActionResponse } from "../types";
+import { ApiOperationType, ErrorLevelType } from '../constants/generic';
+import { httpDelete } from '../services/http';
+import type { ActionResponse } from '../types';
 
 const deleteNotificationById = (
   token: string,
@@ -13,7 +13,7 @@ const deleteNotificationById = (
     path,
     token,
     errorLevel: ErrorLevelType.ERROR,
-    operation: ApiOperationType.DELETE_BY_ID,
+    operation: ApiOperationType.DELETE_BY_ID
   });
 
   return resp;

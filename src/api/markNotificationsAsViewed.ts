@@ -1,6 +1,6 @@
-import { ApiOperationType, ErrorLevelType } from "../constants/generic";
-import { httpPatch } from "../services/http";
-import type { MarkAsViewedResponse } from "../types";
+import { ApiOperationType, ErrorLevelType } from '../constants/generic';
+import { httpPatch } from '../services/http';
+import type { MarkAsViewedResponse } from '../types';
 
 const markNotificationsAsViewed = (
   token: string,
@@ -14,7 +14,7 @@ const markNotificationsAsViewed = (
       path,
       token,
       errorLevel: ErrorLevelType.ERROR,
-      operation:ApiOperationType.MARK_AS_VIEWED,
+      operation: ApiOperationType.MARK_AS_VIEWED
     },
     data
   );

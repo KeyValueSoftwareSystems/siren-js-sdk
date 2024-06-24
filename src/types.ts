@@ -1,5 +1,10 @@
 import "promise-polyfill/src/polyfill";
-import type { VerificationStatus, EventType, ApiOperationType } from "./constants/generic";
+import type {
+  VerificationStatus,
+  EventType,
+  ApiOperationType,
+  BulkUpdateType
+} from "./constants/generic";
 
 /**
  * An interface representing the response structure of the Notifications API.
@@ -9,12 +14,12 @@ export interface NotificationsApiResponse {
   error?: SirenErrorType | null;
   meta?: {
     currentPage: string;
-    first:string;
+    first: string;
     last: string;
     pageSize: string;
     totalElements: string;
-    totalPages: string
-  } | null
+    totalPages: string;
+  } | null;
 }
 
 /**
@@ -97,7 +102,7 @@ export type HttpOptions = {
   operation?: ApiOperationType;
 };
 
-export type ErrorLevel = "silent" | "info" | "warn" | "error" | "fatal";
+export type ErrorLevel = 'silent' | 'info' | 'warn' | 'error' | 'fatal';
 
 /**
  * An interface defining the structure of query parameters used for fetching notifications.
@@ -128,6 +133,11 @@ export type FetchNotificationsParamsType = {
    * Option for sorting notifications
    */
   sort?: "createdAt" | "updatedAt";
+
+  /**
+   * Option for filtering based on category
+   */
+  category?: string;
 };
 
 /**
@@ -144,8 +154,11 @@ export type InitConfigType = {
  * Defining the structure of callback functions for handling different notification-related events.
  */
 export type ActionCallbackType = {
-  onEventReceive?: (response: NotificationsApiResponse | UnviewedCountApiResponse, eventType: EventType) => void;
-  onStatusChange?: (status: VerificationStatus) => void
+  onEventReceive?: (
+    response: NotificationsApiResponse | UnviewedCountApiResponse,
+    eventType: EventType
+  ) => void;
+  onStatusChange?: (status: VerificationStatus) => void;
 };
 
 /**
@@ -242,7 +255,7 @@ export type NotificationDetails = {
  * Defining the structure of the response object for marking a notification as viewed.
  */
 export type MarkAsViewedResponse = {
-  data?: Omit<UnViewedCountApiResponse, "totalUnviewed"> | null;
+  data?: Omit<UnViewedCountApiResponse, 'totalUnviewed'> | null;
   error?: SirenErrorType | null;
 };
 
@@ -260,4 +273,25 @@ export type NotificationDataResponse = {
 export type UnviewedCountReturnResponse = {
   data?: { unviewedCount: number } | null;
   error?: SirenErrorType | null;
+};
+
+/**
+ * Defining the structure of the input param from user calling bulk update functions.
+ */
+
+export type BulkUpdateParamsType = {
+  startDate: string;
+  isRead?: boolean;
+  category?: string;
+};
+
+/**
+ * Defining the structure of input param from user while calling bulk update api.
+ */
+
+export type BulkUpdateApiParams = {
+  until: string;
+  isRead?: boolean;
+  operation: BulkUpdateType;
+  category?: string;
 };

@@ -1,9 +1,6 @@
-import { ApiOperationType, ErrorLevelType } from "../constants/generic";
-import { httpGet } from "../services/http";
-import type {
-  ErrorCallbackType,
-  VerifyTokenResponse,
-} from "../types";
+import { ApiOperationType, ErrorLevelType } from '../constants/generic';
+import { httpGet } from '../services/http';
+import type { ErrorCallbackType, VerifyTokenResponse } from '../types';
 
 const verifyToken = (
   token: string,
@@ -17,7 +14,7 @@ const verifyToken = (
     token,
     errorLevel: ErrorLevelType.ERROR,
     onError,
-    operation: ApiOperationType.VERIFY_TOKEN,
+    operation: ApiOperationType.VERIFY_TOKEN
   });
 
   return resp;
