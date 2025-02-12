@@ -1,6 +1,5 @@
 import "promise-polyfill/src/polyfill";
 import type {
-  VerificationStatus,
   EventType,
   ApiOperationType,
   BulkUpdateType
