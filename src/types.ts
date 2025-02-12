@@ -158,7 +158,6 @@ export type ActionCallbackType = {
     response: NotificationsApiResponse | UnviewedCountApiResponse,
     eventType: EventType
   ) => void;
-  onStatusChange?: (status: VerificationStatus) => void;
 };
 
 /**

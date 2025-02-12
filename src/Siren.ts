@@ -1,6 +1,5 @@
 import SirenError from './error';
 import {
-  verifyToken,
   fetchUnviewedNotificationsCount,
   fetchAllNotifications,
   markAsReadById,
@@ -10,22 +9,18 @@ import {
 } from './api';
 import {
   BulkUpdateType,
-  VerificationStatus,
   ErrorMap,
   SirenErrorTypes,
   DATA_FETCH_INTERVAL,
-  ErrorLevelType,
   EventType
 } from './constants/generic';
 import { getStartDate, sanitizeSession, emitSirenError } from './utils';
 
 import type {
-  ErrorCallbackType,
   FetchNotificationsParamsType,
   InitConfigType,
   ActionCallbackType,
   NotificationsApiResponse,
-  VerifyTokenResponse,
   NotificationDataType,
   SirenErrorType,
   NotificationDataResponse,
@@ -39,19 +34,16 @@ import type {
 export class Siren {
   private token: string;
   private recipientId: string;
-  private onError: ErrorCallbackType;
   private notificationFetchIntervalId: number | undefined;
   private unViewedCountFetchIntervalId: number | undefined;
   private latestNotification: NotificationDataType | null = null;
   private actionCallbacks: ActionCallbackType | undefined;
-  private tokenValidationStatus: VerificationStatus = VerificationStatus.PENDING;
   /**
    * Binds specific class methods to ensure the correct `this` context when called.
    * This is necessary for methods that are used asynchronously or passed as callbacks.
    * @private
    */
   private bindMethods() {
-    this.verifyToken = this.verifyToken.bind(this);
     this.fetchUnviewedNotificationsCount = this.fetchUnviewedNotificationsCount.bind(this);
     this.fetchAllNotifications = this.fetchAllNotifications.bind(this);
     this.startRealTimeFetch = this.startRealTimeFetch.bind(this);
@@ -81,33 +73,9 @@ export class Siren {
 
     this.token = session.data?.token || '';
     this.recipientId = session.data?.recipientId || '';
-    this.onError = session.data?.onError;
     this.actionCallbacks = actionCallbacks;
 
-    if (session.data) this.verifyToken();
     this.bindMethods();
-  }
-
-  /**
-   * Verifies the validity of the user's recipient and token.
-   *
-   * @returns {Promise<VerifyTokenResponse | null>}
-   *   - `VerifyTokenResponse` object containing status as SUCCESS.
-   *   - `null` if the API fails to return a valid response.
-   */
-  async verifyToken(): Promise<VerifyTokenResponse | null> {
-    this.tokenValidationStatus = VerificationStatus.PENDING;
-    const res = await verifyToken(this.token, this.recipientId, this.onError);
-
-    if (res)
-      this.tokenValidationStatus =
-        res && res.data?.status === VerificationStatus.SUCCESS
-          ? VerificationStatus.SUCCESS
-          : VerificationStatus.FAILED; // api returns null in failed scenarios
-    if(this.actionCallbacks?.onStatusChange)
-      this.actionCallbacks.onStatusChange(this.tokenValidationStatus);
-
-    return res;
   }
 
   /**
@@ -118,9 +86,6 @@ export class Siren {
    *
    */
   async fetchUnviewedNotificationsCount(): Promise<UnviewedCountReturnResponse | null> {
-    const hasPermission = this.authorizeUserAction();
-
-    if (!hasPermission) return this.getErrorForUnauthorizedAction();
 
     const response = await fetchUnviewedNotificationsCount(this.token, this.recipientId);
 
@@ -146,9 +111,6 @@ export class Siren {
   async fetchAllNotifications(
     params: FetchNotificationsParamsType
   ): Promise<NotificationsApiResponse | null> {
-    const hasPermission = this.authorizeUserAction();
-
-    if (!hasPermission) return this.getErrorForUnauthorizedAction();
     const response = await fetchAllNotifications(this.token, this.recipientId, params);
 
     if (response && response?.data?.length && response?.data?.length > 0)
@@ -170,7 +132,6 @@ export class Siren {
     eventType: EventType;
     params?: FetchNotificationsParamsType;
   }): void {
-    this.authorizeUserAction();
     switch (eventType) {
       case EventType.NOTIFICATION:
         this.startRealTimeNotificationFetch(params ?? {});
@@ -208,9 +169,7 @@ export class Siren {
    */
 
   async markAsReadById(id: string): Promise<NotificationDataResponse | null> {
-    const hasPermission = this.authorizeUserAction();
 
-    if (!hasPermission) return this.getErrorForUnauthorizedAction();
     let response;
 
     if (id) response = await markAsReadById(this.token, this.recipientId, id);
@@ -230,9 +189,6 @@ export class Siren {
 
   async markAsReadByDate(params: BulkUpdateParamsType): Promise<ActionResponse | null> {
     const { startDate, category } = params || {};
-    const hasPermission = this.authorizeUserAction();
-
-    if (!hasPermission) return this.getErrorForUnauthorizedAction();
     let response;
 
     if (startDate) {
@@ -265,9 +221,6 @@ export class Siren {
    */
 
   async deleteById(id: string): Promise<ActionResponse | null> {
-    const hasPermission = this.authorizeUserAction();
-
-    if (!hasPermission) return this.getErrorForUnauthorizedAction();
     let response;
 
     if (id) response = await deleteNotificationById(this.token, this.recipientId, id);
@@ -286,9 +239,7 @@ export class Siren {
    */
   async deleteByDate(params: BulkUpdateParamsType): Promise<ActionResponse | null> {
     const { startDate, isRead, category } = params || {};
-    const hasPermission = this.authorizeUserAction();
 
-    if (!hasPermission) return this.getErrorForUnauthorizedAction();
     let response;
 
     if (startDate) {
@@ -322,9 +273,6 @@ export class Siren {
    *
    */
   async markAllAsViewed(startDate: string): Promise<MarkAsViewedResponse | null> {
-    const hasPermission = this.authorizeUserAction();
-
-    if (!hasPermission) return this.getErrorForUnauthorizedAction();
     let response;
 
     if (startDate)
@@ -349,7 +297,6 @@ export class Siren {
       params.start ?? this.latestNotification?.createdAt ?? new Date().toISOString();
 
     this.notificationFetchIntervalId = window.setInterval(async () => {
-      if (this.tokenValidationStatus !== VerificationStatus.SUCCESS) return null;
       const response = await fetchAllNotifications(this.token, this.recipientId, {
         ...params,
         ...(lastFetchedCreatedAt && {
@@ -380,7 +327,6 @@ export class Siren {
    */
   private startRealTimeUnviewedCountFetch(): void {
     this.unViewedCountFetchIntervalId = window.setInterval(async () => {
-      if (this.tokenValidationStatus !== VerificationStatus.SUCCESS) return;
       const response = await fetchUnviewedNotificationsCount(this.token, this.recipientId);
 
       if (this.actionCallbacks?.onEventReceive)
@@ -403,44 +349,6 @@ export class Siren {
     );
 
     return { data: null, error };
-  }
-
-  private authorizeUserAction(): boolean {
-    if (this?.tokenValidationStatus === VerificationStatus.FAILED) {
-      const errorObj = new SirenError(
-        SirenErrorTypes.ERROR,
-        ErrorMap.UNAUTHORIZED_OPERATION.message,
-        ErrorMap.UNAUTHORIZED_OPERATION.code
-      );
-
-      if (this.onError) this.onError(errorObj.getError());
-
-      return false;
-    }
-    if (this?.tokenValidationStatus === VerificationStatus.PENDING) return false;
-
-    return true;
-  }
-
-  private getErrorForUnauthorizedAction() {
-    if (this?.tokenValidationStatus === VerificationStatus.PENDING)
-      return {
-        data: null,
-        error: {
-          Type: ErrorLevelType.ERROR,
-          Message: ErrorMap.AUTHENTICATION_PENDING.message,
-          Code: ErrorMap.AUTHENTICATION_PENDING.code
-        }
-      };
-
-    return {
-      data: null,
-      error: {
-        Type: ErrorLevelType.ERROR,
-        Message: ErrorMap.UNAUTHORIZED_OPERATION.message,
-        Code: ErrorMap.UNAUTHORIZED_OPERATION.code
-      }
-    };
   }
 }
 
