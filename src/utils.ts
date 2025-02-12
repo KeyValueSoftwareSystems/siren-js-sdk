@@ -56,8 +56,7 @@ export function sanitizeSession(
       code: ErrorMap.INVALID_CREDENTIALS.code
     };
   } else if (
-    (actionCallbacks?.onEventReceive && typeof actionCallbacks.onEventReceive !== 'function') ||
-    (actionCallbacks?.onStatusChange && typeof actionCallbacks.onStatusChange !== 'function')
+    (actionCallbacks?.onEventReceive && typeof actionCallbacks.onEventReceive !== 'function')
   ) {
     emitSirenError(
       SirenErrorTypes.CONFIG_ERROR,
