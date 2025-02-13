@@ -39,9 +39,6 @@ const sirenInstance = new Siren({
             onEventReceive?: (response: NotificationsApiResponse, eventType: 'NOTIFICATIONS'| 'UNVIEWED_COUNT') => {
                  # callback function to receive data
             };
-            onStatusChange?: (status: 'SUCCESS' | 'FAILED' | 'PENDING') =>{
-                  # callback function triggered when token verification status changes
-            }
         }
 ```
 
@@ -93,15 +90,7 @@ Siren constructor accepts the following arguments
 
 ## Siren Methods
 
-### 1. verifyToken
-
-This method verifies the validity of the given tokens (recipientId and userToken).This method is called automatically while creating the instance . Once the verification is successful, the remaining exposed methods can be accessed.
-
-```bash
-await sirenInstance.verifyToken();
-```
-
-### 2. fetchUnviewedNotificationsCount
+### 1. fetchUnviewedNotificationsCount
 
 This method retrieves the count of unviewed notifications.
 
@@ -109,7 +98,7 @@ This method retrieves the count of unviewed notifications.
 const { unviewedCount } = await sirenInstance.fetchUnviewedNotificationsCount()
 ```
 
-### 3. fetchAllNotifications
+### 2. fetchAllNotifications
 
 This method retrieves list of notifications in a paginated manner.
 
@@ -192,7 +181,7 @@ Below are the accepted optional filters
 }[]
 ```
 
-### 4. startRealTimeFetch
+### 3. startRealTimeFetch
 
 By specifying the parameter eventType as either `NOTIFICATIONS` or `UNVIEWED_COUNT`, this method triggers the real-time retrieval of notifications or the count of unviewed notifications. If `NOTIFICATIONS` is selected, further parameters (`params`) can be provided for additional customization or filtering
 
@@ -253,7 +242,7 @@ Below are the accepted optional filters for `NOTIFICATIONS` event type
     </tbody>
 </table>
 
-### 5. stopRealTimeFetch
+### 4. stopRealTimeFetch
 
 By specifying the parameter eventType as either `NOTIFICATIONS` or `UNVIEWED_COUNT`, this method stops the real-time retrieval of notifications or the count of unviewed notifications.
 
@@ -264,7 +253,7 @@ sirenInstance.stopRealTimeFetch(NOTIFICATIONS);
 sirenInstance.stopRealTimeFetch(UNVIEWED_COUNT);
 ```
 
-### 6. markAsReadById
+### 5. markAsReadById
 
 This method marks the notification as read. It accepts a notification id as an argument.
 
@@ -272,7 +261,7 @@ This method marks the notification as read. It accepts a notification id as an a
 await sirenInstance.markAsReadById("your-notification-id");
 ```
 
-### 7. markAsReadByDate
+### 6. markAsReadByDate
 
 This method marks the notifications as read till the given date.<br />
 It accepts a param object as an argument with keys startDate (ISO date string) and category(string).
@@ -281,7 +270,7 @@ It accepts a param object as an argument with keys startDate (ISO date string) a
 await sirenInstance.markAsReadByDate({startDate: "2011-10-05T14:48:00.000Z"});
 ```
 
-### 8. deleteById
+### 7. deleteById
 
 This method deletes a notification. It accepts a notification id as an argument.
 
@@ -289,7 +278,7 @@ This method deletes a notification. It accepts a notification id as an argument.
 await sirenInstance.deleteById("your-notification-id");
 ```
 
-### 9. deleteByDate
+### 8. deleteByDate
 
 This method deletes the notifications till the given date.<br />
 It accepts a param object as an argument with keys startDate (ISO date string), isRead(boolean) and category(string).
@@ -298,7 +287,7 @@ It accepts a param object as an argument with keys startDate (ISO date string), 
 await sirenInstance.deleteByDate({startDate: "2011-10-05T14:48:00.000Z"});
 ```
 
-### 10. markAllAsViewed
+### 9. markAllAsViewed
 
 This method marks the notifications as viewed till the given date. This sets the unviewed count as 0 <br />
 It accepts an ISO date string as an argument

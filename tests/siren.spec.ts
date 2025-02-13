@@ -19,56 +19,6 @@ describe('Siren Class', () => {
     Code: 'MISSING_PARAMETER'
   };
 
-  beforeAll(() => {
-    const myPrivateFunc = jest.spyOn(Siren.prototype as any, 'authorizeUserAction');
-
-    myPrivateFunc.mockImplementation(() => true);
-  });
-
-  describe('verifyToken', () => {
-    let mockApi: jest.SpyInstance;
-
-    const sirenInstance: Siren = new Siren(constructorProps);
-
-    afterEach(() => {
-      mockApi.mockReset(); // Reset mock between tests
-    });
-
-    it('should call api with correct arguments and return success', async () => {
-      mockApi = jest
-        .spyOn(Apis, 'verifyToken')
-        .mockImplementation(() => Promise.resolve({ data: { status: 'SUCCESS' }, error: null }));
-      const res = await sirenInstance.verifyToken();
-
-      expect(res).toEqual({ data: { status: 'SUCCESS' }, error: null });
-      expect(mockApi).toHaveBeenCalledTimes(1);
-      expect(mockApi).toHaveBeenCalledWith(
-        constructorProps.token,
-        constructorProps.recipientId,
-        constructorProps.onError
-      );
-    });
-    it('should call api with incorrect arguments and return error', async () => {
-      mockApi = jest.spyOn(Apis, 'verifyToken').mockImplementation(() =>
-        Promise.resolve({
-          data: null,
-          error: ApiError
-        })
-      );
-      const res = await sirenInstance.verifyToken();
-
-      expect(mockApi).toHaveBeenCalledTimes(1);
-      expect(mockApi).toHaveBeenCalledWith(
-        constructorProps.token,
-        constructorProps.recipientId,
-        constructorProps.onError
-      );
-      expect(res).toEqual({
-        data: null,
-        error: ApiError
-      });
-    });
-  });
   describe('fetchUnviewedNotificationsCount', () => {
     const ApiResponse = {
       id: '1',

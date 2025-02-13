@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+### Fixed
+
+## [1.2.4] - 2025-02-13
+
+- Remove verify token api call
+
 ## [1.2.1] - 2024-06-24
 
 ### Fixed

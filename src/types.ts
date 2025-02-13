@@ -1,6 +1,5 @@
 import "promise-polyfill/src/polyfill";
 import type {
-  VerificationStatus,
   EventType,
   ApiOperationType,
   BulkUpdateType
@@ -158,7 +157,6 @@ export type ActionCallbackType = {
     response: NotificationsApiResponse | UnviewedCountApiResponse,
     eventType: EventType
   ) => void;
-  onStatusChange?: (status: VerificationStatus) => void;
 };
 
 /**
